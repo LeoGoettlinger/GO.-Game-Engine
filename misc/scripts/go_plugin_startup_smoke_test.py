@@ -59,6 +59,19 @@ class StartupTests(unittest.TestCase):
             summary = json.loads((root / "results/summary.json").read_text(encoding="utf-8"))
             self.assertEqual(bool(summary["failures"]), bool(expected))
 
+    def test_link_map_relocates_only_the_engine_frames(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            editor = Path(tmp) / "editor"
+            editor.with_name("go-editor.map").write_text(
+                "  0x00001000 Cleanup::release()\n  0x00002000 Cleanup::finish()\n", encoding="utf-8"
+            )
+            trace = f"0x55550000 0x55554000 0x4000 0x0 r-xp {editor}\n#0  0x55551008 in ?? ()\n#1  0x77771000 in external ()\n"
+            resolved = smoke.resolve_link_map(trace, editor)
+            self.assertIn("Cleanup::release() + 0x8", resolved)
+            self.assertNotIn("#1", resolved)
+            self.assertIn("refusing to guess", smoke.resolve_link_map("#0 0x55551008", editor))
+            self.assertIn("Cleanup::release()", smoke.backtrace_summary(resolved + trace))
+
     def test_backtrace_keeps_timeout_and_never_uses_shell(self):
         with (
             patch.object(smoke.shutil, "which", return_value="/usr/bin/gdb"),

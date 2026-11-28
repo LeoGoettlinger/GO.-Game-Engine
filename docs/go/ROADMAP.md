@@ -979,3 +979,25 @@ Diagnostic reruns never change the original failing verdict. A mocked debugger
 timeout/no-shell test passes. The diagnostic change is queued for push only after
 the active full build ends, to avoid canceling its remaining template/export/UI
 gates. Neither the debugger result nor current release acceptance is known yet.
+
+### Completed full run and first native backtraces
+
+Full **46185832872** at 2b239798 passed both editor builds, all native GO. suites,
+both platform templates and actual-player/export checks. Only independent native
+plugin startup failed. Evidence job **46185832889** preserved the real screenshots
+at `evidence/2b239798/`; review finds the editor still clipped and showing 3D,
+so it is not an approved UI capture. Responsive flow rows, wrapped status/privacy
+labels and a tooltip-only long workspace path now address dock minimum widths.
+The test-only capture hook verifies the actual selected 2D plugin remains stable
+for two real seconds, rather than trusting a scene-transition-time request.
+A native dock layout regression is added (ChatHistory minimum six).
+
+The diagnostic commit was rebased locally over the evidence bot commit and pushed
+as **eccb36b4**. Candidate run **46191849562** captured matching engine stack
+addresses for Debug Draw 3D and the Git plugin, but production binaries were
+stripped, so GDB could not name those functions. Linux builds now retain a linker
+map as a CI artifact (not in Git); diagnostics relocate engine frames from actual
+process mappings and report nearest linker symbols. A synthetic relocation test
+rejects missing mappings and external-library frames. Annotation summaries now
+prioritize frames rather than import progress. These are diagnostic improvements,
+not a fix or approval of the native crashes. The next runtime result remains open.

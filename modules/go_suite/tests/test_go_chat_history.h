@@ -44,6 +44,7 @@
 #include "core/os/os.h"
 #include "scene/gui/check_button.h"
 #include "scene/gui/dialogs.h"
+#include "scene/gui/flow_container.h"
 #include "scene/gui/label.h"
 #include "scene/gui/text_edit.h"
 #include "scene/main/scene_tree.h"
@@ -65,6 +66,34 @@ struct GoChatHistoryDockTest {
 			access->erase_contents_recursive();
 			DirAccess::remove_absolute(directory);
 		}
+	}
+	void check_responsive_dock() {
+		GoAgenticsDock *dock = memnew(GoAgenticsDock);
+		int flow_rows = 0;
+		int wrapped_labels = 0;
+		bool locked_workspace = false;
+		for (int i = 0; i < dock->get_child_count(); ++i) {
+			Node *child = dock->get_child(i);
+			if (Object::cast_to<HFlowContainer>(child)) {
+				++flow_rows;
+			}
+			Label *label = Object::cast_to<Label>(child);
+			if (label == nullptr) {
+				continue;
+			}
+			if (label->get_autowrap_mode() == TextServer::AUTOWRAP_WORD_SMART) {
+				++wrapped_labels;
+			}
+			if (label->get_text() == "Workspace: res:// (locked)") {
+				locked_workspace = true;
+				CHECK(label->get_tooltip_text() == ProjectSettings::get_singleton()->globalize_path("res://"));
+				CHECK_FALSE(label->get_text().contains(directory));
+			}
+		}
+		CHECK(flow_rows == 2);
+		CHECK(wrapped_labels >= 3);
+		CHECK(locked_workspace);
+		memdelete(dock);
 	}
 	void check_lfs_cancel() {
 		go_suite::GoGitController controller;
@@ -280,4 +309,9 @@ TEST_CASE("[GO.][ChatHistory][Editor] JSON fallback requires opt-in approval and
 TEST_CASE("[GO.][ChatHistory][Editor] LFS operations own and release only their own asynchronous reservation") {
 	GoChatHistoryDockTest fixture;
 	fixture.check_lfs_cancel();
+}
+
+TEST_CASE("[GO.][ChatHistory][Editor] Dock rows wrap and long workspace paths stay in a tooltip") {
+	GoChatHistoryDockTest fixture;
+	fixture.check_responsive_dock();
 }

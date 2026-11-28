@@ -849,3 +849,12 @@ und Linux (`46185832872`); auch die acht GDScript-Addon-Starttests sind ohne Feh
 (`46185832877`). Die nativen Addons bleiben gesperrt: drei Windows-Zugriffsverletzungen
 und vier Linux-Abbrüche verhindern die Release-Freigabe. Ein begrenzter
 GDB-Diagnosenachlauf ist vorbereitet; Abstürze werden nicht ignoriert.
+
+### UI-Sichtprüfung und native Diagnose
+
+`46185832872` bestätigt zusätzlich Windows-/Linux-Templates und echte Player-/
+Exporttests. Die gesicherte Editor-Aufnahme `docs/go/evidence/2b239798/editor-ui.png`
+zeigt noch Layoutprobleme und die falsche aktive Ansicht; sie ist nicht abgenommen.
+Umbruchfähige Bedienzeilen und eine überprüfte 2D-Bereitschaft sind ergänzt.
+Die nativen Abstürze liegen laut GDB an gleichen Engine-Adressen; eine Linkerkarte
+soll die bisher fehlenden Funktionsnamen liefern. Keine Release-Freigabe.

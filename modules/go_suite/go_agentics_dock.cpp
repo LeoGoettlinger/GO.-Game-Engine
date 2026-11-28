@@ -52,6 +52,7 @@
 #include "scene/gui/button.h"
 #include "scene/gui/check_button.h"
 #include "scene/gui/dialogs.h"
+#include "scene/gui/flow_container.h"
 #include "scene/gui/label.h"
 #include "scene/gui/option_button.h"
 #include "scene/gui/rich_text_label.h"
@@ -658,6 +659,7 @@ void GoAgenticsDock::_on_request_failed(const String &p_message) {
 	_update_busy_state();
 	if (model_status != nullptr && model_picker != nullptr && model_picker->get_item_count() <= 1) {
 		model_status->set_text(TTR("Model catalog: offline fallback"));
+		model_status->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	}
 	_append_message(TTR("System"), TTR("Kilo request failed: ") + p_message);
 }
@@ -685,11 +687,13 @@ GoAgenticsDock::GoAgenticsDock() {
 
 	Label *workspace = memnew(Label);
 	const String project_path = ProjectSettings::get_singleton() != nullptr ? ProjectSettings::get_singleton()->globalize_path("res://") : String("res://");
-	workspace->set_text(TTR("Workspace: res:// (locked)") + " · " + project_path);
+	workspace->set_text(TTR("Workspace: res:// (locked)"));
+	workspace->set_tooltip_text(project_path);
+	workspace->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	workspace->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
 	add_child(workspace);
 
-	HBoxContainer *top_row = memnew(HBoxContainer);
+	HFlowContainer *top_row = memnew(HFlowContainer);
 	add_child(top_row);
 
 	Label *model_label = memnew(Label);
@@ -760,7 +764,7 @@ GoAgenticsDock::GoAgenticsDock() {
 	chat_input->connect("gui_input", callable_mp(this, &GoAgenticsDock::_on_chat_input_gui_input));
 	add_child(chat_input);
 
-	HBoxContainer *button_row = memnew(HBoxContainer);
+	HFlowContainer *button_row = memnew(HFlowContainer);
 	add_child(button_row);
 
 	send_button = memnew(Button);
@@ -806,7 +810,8 @@ GoAgenticsDock::GoAgenticsDock() {
 	button_row->add_child(about_tools_button);
 
 	Label *privacy = memnew(Label);
-	privacy->set_text(TTR("Free models only · anonymous Kilo Gateway · prompts may be logged"));
+	privacy->set_text(TTR("Free models only; anonymous Kilo Gateway; prompts may be logged"));
+	privacy->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	privacy->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
 	add_child(privacy);
 

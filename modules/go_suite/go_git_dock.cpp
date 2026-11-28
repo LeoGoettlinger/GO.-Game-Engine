@@ -49,6 +49,7 @@
 #include "editor/themes/editor_scale.h"
 #include "scene/gui/button.h"
 #include "scene/gui/dialogs.h"
+#include "scene/gui/flow_container.h"
 #include "scene/gui/item_list.h"
 #include "scene/gui/label.h"
 #include "scene/gui/line_edit.h"
@@ -404,10 +405,11 @@ GoGitDock::GoGitDock() {
 
 	host_label = memnew(Label);
 	host_label->set_text(TTR("Host: Only local"));
+	host_label->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	host_label->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
 	add_child(host_label);
 
-	HBoxContainer *toolbar = memnew(HBoxContainer);
+	HFlowContainer *toolbar = memnew(HFlowContainer);
 	add_child(toolbar);
 
 	refresh_button = memnew(Button);
@@ -444,7 +446,7 @@ GoGitDock::GoGitDock() {
 	cancel_git_button->connect("pressed", callable_mp(this, &GoGitDock::_on_cancel_git_pressed));
 	toolbar->add_child(cancel_git_button);
 
-	HBoxContainer *toolbar_secondary = memnew(HBoxContainer);
+	HFlowContainer *toolbar_secondary = memnew(HFlowContainer);
 	add_child(toolbar_secondary);
 
 	auto_commit_confirmation = memnew(ConfirmationDialog);
@@ -472,7 +474,7 @@ GoGitDock::GoGitDock() {
 	lfs_button->connect("pressed", callable_mp(this, &GoGitDock::_on_lfs_pressed));
 	toolbar_secondary->add_child(lfs_button);
 
-	HBoxContainer *toolbar_tertiary = memnew(HBoxContainer);
+	HFlowContainer *toolbar_tertiary = memnew(HFlowContainer);
 	add_child(toolbar_tertiary);
 
 	log_button = memnew(Button);
@@ -493,6 +495,7 @@ GoGitDock::GoGitDock() {
 
 	state_label = memnew(Label);
 	state_label->set_text(TTR("Press Refresh to read the Git status."));
+	state_label->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	state_label->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
 	add_child(state_label);
 

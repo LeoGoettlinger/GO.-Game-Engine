@@ -101,9 +101,14 @@ jobs:
         id: compile-editor
         shell: bash
         run: |
+          DIAGNOSTIC_FLAGS=()
+          if [ "${{ matrix.platform }}" = "linux" ]; then
+            mkdir -p bin
+            DIAGNOSTIC_FLAGS=("linkflags=-Wl,-Map,bin/go-editor.map")
+          fi
           set +e
           python -m SCons platform=${{ matrix.scons_platform }} target=editor arch=x86_64 \
-            module_mono_enabled=no no_editor_splash=no production=yes tests=yes ${{ matrix.extra_flags }} \
+            module_mono_enabled=no no_editor_splash=no production=yes tests=yes ${{ matrix.extra_flags }} "${DIAGNOSTIC_FLAGS[@]}" \
             cache_path="$SCONS_CACHE_PATH" cache_limit=2 -j${{ matrix.jobs }} \
             2>&1 | tee go-build-editor.log
           status=${PIPESTATUS[0]}
@@ -124,7 +129,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: go-editor-candidate-${{ matrix.platform }}
-          path: bin/godot.*.editor.x86_64*
+          path: |
+            bin/godot.*.editor.x86_64*
+            bin/go-editor.map
           retention-days: 3
           if-no-files-found: error
 
@@ -213,7 +220,7 @@ jobs:
             EDITOR=bin/godot.windows.editor.x86_64.exe
           fi
           python misc/scripts/go_native_tests.py --editor "$EDITOR" --suite ChatHistory \
-            --minimum 5 --output go-chat-history-tests.log
+            --minimum 6 --output go-chat-history-tests.log
 
       - name: Bounded project file read tests
         shell: bash

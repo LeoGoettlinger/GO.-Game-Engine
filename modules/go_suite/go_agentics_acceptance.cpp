@@ -43,6 +43,7 @@
 #include "core/os/os.h"
 #include "editor/editor_interface.h"
 #include "editor/editor_log.h"
+#include "editor/editor_main_screen.h"
 #include "editor/editor_node.h"
 #include "editor/editor_undo_redo_manager.h"
 #include "editor/file_system/editor_file_system.h"
@@ -67,7 +68,7 @@ bool go_ui_acceptance_requested() {
 void go_ui_acceptance_tick() {
 	static bool opened = false;
 	static bool announced = false;
-	static int settled_frames = 0;
+	static uint64_t stable_screen_since = 0;
 	EditorFileSystem *filesystem = EditorFileSystem::get_singleton();
 	EditorInterface *editor = EditorInterface::get_singleton();
 	if (announced || filesystem == nullptr || editor == nullptr || filesystem->is_scanning() || filesystem->is_importing()) {
@@ -82,10 +83,27 @@ void go_ui_acceptance_tick() {
 	if (root == nullptr || root->get_scene_file_path() != "res://player.tscn") {
 		return;
 	}
-	if (settled_frames++ == 0) {
-		editor->set_main_screen_editor("2D");
+	// Main-screen switching is ignored while a scene is changing. Read back
+	// the active plugin instead of claiming readiness after a discarded request.
+	EditorNode *editor_node = EditorNode::get_singleton();
+	if (editor_node->is_changing_scene()) {
+		stable_screen_since = 0;
+		return;
 	}
-	if (settled_frames >= 60) {
+	EditorMainScreen *screen = editor_node->get_editor_main_screen();
+	EditorPlugin *target = screen->get_plugin_by_name("2D");
+	if (target == nullptr || screen->get_selected_plugin() != target) {
+		stable_screen_since = 0;
+		editor->set_main_screen_editor("2D");
+		return;
+	}
+	const uint64_t now = OS::get_singleton()->get_ticks_msec();
+	if (stable_screen_since == 0) {
+		stable_screen_since = now;
+	}
+	// Xvfb may render hundreds of frames before deferred layout restoration.
+	// Require real elapsed stability, not an arbitrary number of fast frames.
+	if (now - stable_screen_since >= 2000) {
 		announced = true;
 		print_line("GO_EDITOR_UI_READY: player scene loaded and 2D workspace settled");
 	}

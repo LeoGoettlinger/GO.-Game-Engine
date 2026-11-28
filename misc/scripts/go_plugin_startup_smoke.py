@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import json
 import os
 import re
@@ -18,6 +19,48 @@ from pathlib import Path
 from go_annotate_build_log import ANSI, escape_command, summarize
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def resolve_link_map(trace: str, editor: Path) -> str:
+    """Nearest linker symbols for PIE engine addresses; not source-line proof."""
+    map_path = editor.with_name("go-editor.map")
+    if not map_path.is_file():
+        return "Link map unavailable; engine addresses remain unresolved.\n"
+    ranges = []
+    for line in trace.splitlines():
+        parts = line.split()
+        if len(parts) >= 5 and parts[-1] == str(editor) and all(p.startswith("0x") for p in parts[:4]):
+            start, end, _, offset = (int(p, 16) for p in parts[:4])
+            ranges.append((start, end, start - offset))
+    if not ranges:
+        return "Engine load mappings unavailable; refusing to guess relocation.\n"
+    symbols = []
+    with map_path.open(encoding="utf-8", errors="replace") as stream:
+        for line in stream:
+            match = re.match(r"^\s+0x([0-9a-fA-F]+)\s+(.+)$", line)
+            if match:
+                name = match[2].strip()
+                if name and not name.startswith(("0x", ".", "*", "PROVIDE", "LOAD")) and " = " not in name:
+                    symbols.append((int(match[1], 16), name))
+    symbols.sort()
+    addresses = [s[0] for s in symbols]
+    result = ["Nearest linker symbols (no source-line information):"]
+    for frame, address in re.findall(r"(?m)^(#\d+)\s+(0x[0-9a-fA-F]+)", trace):
+        pc = int(address, 16)
+        for start, end, base in ranges:
+            if start <= pc < end:
+                relative = pc - base
+                index = bisect.bisect_right(addresses, relative) - 1
+                if index >= 0:
+                    value, name = symbols[index]
+                    result.append(f"{frame} engine+{relative:#x}: {name} + {relative - value:#x}")
+                break
+    return "\n".join(result) + "\n"
+
+
+def backtrace_summary(trace: str) -> str:
+    frames = [line for line in trace.splitlines() if line.startswith("#") or "received signal" in line]
+    return "\n".join(frames)[:10000] if frames else trace[-5000:]
 
 
 def capture_backtrace(command: list[str], env: dict[str, str]) -> str:
@@ -47,6 +90,8 @@ def capture_backtrace(command: list[str], env: dict[str, str]) -> str:
                 "bt 40",
                 "-ex",
                 "info sharedlibrary",
+                "-ex",
+                "info proc mappings",
                 "--args",
                 *command,
             ],
@@ -56,7 +101,8 @@ def capture_backtrace(command: list[str], env: dict[str, str]) -> str:
             errors="replace",
             timeout=180,
         )
-        return str(ANSI.sub("", result.stdout + result.stderr)[-32000:])
+        trace = str(ANSI.sub("", result.stdout + result.stderr))
+        return resolve_link_map(trace, Path(command[0])) + trace[-32000:]
     except subprocess.TimeoutExpired:
         return "GDB diagnostic exceeded 180 seconds; original plugin failure remains unresolved\n"
 
@@ -132,7 +178,7 @@ def main() -> int:
                         trace = capture_backtrace(command, env)
                         (output / f"{plugin['id']}-{phase}-backtrace.log").write_text(trace, encoding="utf-8")
                         print(
-                            f"::error title=Native plugin diagnostic::{escape_command(plugin['id'] + chr(10) + trace[-12000:])}",
+                            f"::error title=Native plugin diagnostic::{escape_command(plugin['id'] + chr(10) + backtrace_summary(trace))}",
                             flush=True,
                         )
                     break
