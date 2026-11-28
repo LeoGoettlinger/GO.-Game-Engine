@@ -4,41 +4,38 @@ Legend: `[x]` implemented and locally verifiable, `[~]` implemented but not yet 
 compiled editor/CI, `[ ]` open. A user-facing feature comparison lives in
 [`Features.md`](../../Features.md).
 
-## Current completion checkpoint (code cb91136e)
+## Current completion checkpoint (native crash correction verified)
 
-This summary supersedes the historical checklists below. Implemented does not
-mean visually or end-to-end accepted.
+This summary supersedes historical checkpoints below. There is still no full
+release approval.
 
-- **Not release-ready.** The next push tests the corrected source on Linux and Windows, with
-  automatically source-matched follow-ups. No current green release is claimed.
-- Full **46048025646** at 551a0fa2 passed editor/templates, native tests and
-  actual-editor player creation/movement/independent exports on both platforms,
-  then failed independent plugin startup. The fixture isolation fix is awaiting
-  that gate again. The earlier fully green build was b21eef10 / **43511344381**.
-- Full **46065048771** built the Linux editor at ed6b1e53, but startup caught an
-  LFS-dialog signal error. b72b11d6 uses Window notifications and adds a native
-  hide/cancellation regression. Compiled editor artifacts/cache are now saved
-  before startup gates, rather than only after all template builds.
-- Git dock status and LFS reads/transfers now use cancellable process pipelines.
-  Local filesystem decoration and some ancillary configuration/log paths remain
-  synchronous. Native coverage of the new pipelines still needs runtime proof.
-- Current local checks: 33 C++ units/eight native-test headers pass syntax checks;
-  all 22 discovered Python harness tests, standalone guardrails and real local
-  bare-Git flow pass. Real LFS transport cannot run in this sandbox without
-  `git-lfs`; CI provides it. Quick Checks **46065048784** passed at ed6b1e53.
-- 37 guarded agent tools, native tool calls/JSON fallback, offline plugin
-  management, eight source addons and four checksum-pinned native bundles are
-  implemented. Archive validation **46042242506** passed on both platforms.
-  Plugin defaults remain disabled until runtime acceptance is established.
-- Real screenshots are preserved under `evidence/551a0fa2/` with checksums and
-  source provenance. The player texture is visible. The editor image was clipped
-  and is **not approved**; the capture now waits for a settled 2D scene and sets
-  window geometry. Fresh images require review.
-- Synthetic anonymous free-model planning **46045515518** passed the production
-  parser. This does **not** prove live AI/editor actions or approval clicks.
-- Remaining release gates: current native/plugin runs, full UI evidence
-  (splash/docks/reminders/overlay/approval), live AI/editor integration, defaults
-  tested together, and clean-machine/offline release validation.
+- Full **46185832872** at 2b239798 passed both editor/template builds, all native
+  GO. suites and actual-player/debug+release export checks. Only native plugin
+  startup failed. Real captures are in `evidence/2b239798/`; the editor image
+  still showed clipping/3D and was not approved.
+- Linker-assisted GDB run **46193846282** identified a shared null documentation
+  owner in the deferred extension-doc callback after editor cleanup. The minimal
+  upstream patch e08edc78 is registered in UPSTREAM_PATCHES.md.
+- **46195827038 confirms the previous native import crashes are gone on both
+  Windows and Linux.** All addons now reach import/startup, but Terrain3D's
+  activated shutdown leaks a detached EditorDock/icon resource and is rejected.
+  The other eleven independent plugin cases pass. Source inspection identified
+  the unfreed wrapper; a pinned, fail-closed release-source cleanup patch and
+  seven archive/patch regressions are implemented, awaiting runtime confirmation.
+- Full **46195827034** passed editor startup and all native GO. suites on both
+  platforms, including the late-doc callback and responsive-dock regressions.
+  At the last query its template stages were still running, not a release pass.
+- Dock rows now wrap, long workspace paths live in a read-only tooltip, and the
+  capture hook verifies the active 2D editor remains stable for two real seconds.
+  These changes still require a new visual capture review.
+- The eight source addons pass independent startup; four native libraries are
+  checksum-pinned. Defaults remain disabled pending combined/new-project checks.
+- Synthetic anonymous free Kilo planning was proven in **46045515518**, not a
+  live approved editor conversation. Full UI interaction evidence, combined
+  defaults and clean/offline release validation remain required.
+- Pushes have cancelled active runs even with concurrency cancellation disabled.
+  Keep the next acceptance chain uninterrupted; do not mistake queued/running
+  jobs or screenshots for a passing release.
 
 ## Historical implementation checklist
 
@@ -1023,3 +1020,22 @@ model-status label (wrapping was only set in an error callback). Its constructor
 now enables wrapping too; the assertion is unchanged. Local syntax and changed-
 file hooks pass. The new lifecycle fix still requires both platform native and
 plugin startup reruns before any compatibility/default-on claim is valid.
+
+### Windows confirmation of deferred-doc fix and Terrain3D cleanup
+
+At e08edc78, Windows native suites pass, and independent run **46195827038** no
+longer reports any native import crashes. Its remaining Windows failure is
+Terrain3D's activated-plugin shutdown: exit code zero but leaked CanvasItem,
+texture RID and resources, correctly rejected by the existing error gate.
+Source inspection at pinned commit 0077405b52e353c5e5dc3a094e7ede49833ba6fe
+shows its `EditorDock` wrapper is detached but never freed. A fail-closed,
+checksum-after-download source patch now frees that wrapper while preserving
+the inner panel's ownership. It records per-file hashes separately from the
+unaltered archive provenance, with seven passing local archive/patch tests.
+The same patch matched the actual pinned upstream source; binary libraries
+are untouched. Runtime leak confirmation remains pending.
+
+Linux confirmation: candidate run 46195827038 also cleared all four Linux native
+import crashes. Its only remaining failure is the same Terrain3D wrapper/icon
+leak seen on Windows. The next bundled-source patch targets exactly this owner;
+it does not filter errors or alter native binaries.

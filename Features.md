@@ -6,7 +6,7 @@
 sondern den Editor um zwei fest eingebaute Suites, ein eigenes Branding, ein Offline-Plugin-Paket
 und einen automatisierten Commit-Ablauf zu erweitern. Alle Godot-Funktionen bleiben erhalten.
 
-> **Aktueller Status (Code-Stand `cb91136e`):** Frühere Windows-/Linux-Editor-
+> **Aktueller Status (native Korrektur `e08edc78`):** Frühere Windows-/Linux-Editor-
 > und Template-Builds sind nachweislich grün (`b21eef10`, Actions `43511344381`).
 > Die neueren Funktionen sind noch nicht vollständig laufzeit- oder visuell abgenommen.
 > Die folgenden älteren Entwicklungsabschnitte sind ein Änderungsverlauf; bei
@@ -866,3 +866,15 @@ verzögerten Dokumentationsaufruf nach Freigabe der Editor-Hilfe. Dieser Aufruf
 ist jetzt mit einer gezielten Lebensdauerprüfung abgesichert; ein nativer
 Regressionstest ist ergänzt. Die Plugin-Fehlerprüfung bleibt unverändert streng.
 Die neue Korrektur ist noch nicht laufzeitbestätigt.
+
+### Windows-Bestätigung und Terrain3D-Nachlauf
+
+Bei `e08edc78` sind die bisherigen nativen Import-Abstürze unter Windows behoben.
+Noch fehlschlagend ist das Beenden des aktivierten Terrain3D-Plugins wegen eines
+nicht freigegebenen Dock-Wrappers samt Textur. Ein versionierter Quelltextpatch
+für das geprüfte Release-Archiv räumt diesen Besitzer auf; seine Laufzeitprüfung
+steht aus. Die Fehlerprüfung wird nicht abgeschwächt.
+
+Linux bestätigt inzwischen ebenfalls die Behebung aller bisherigen nativen
+Import-Abstürze (`46195827038`). Elf unabhängige Plugin-Fälle bestehen auf beiden
+Plattformen; einzig Terrain3Ds Aufräumfehler bleibt vor dem nächsten Prüflauf offen.

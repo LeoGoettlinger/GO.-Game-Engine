@@ -19,6 +19,41 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def apply_release_patches(plugin: dict[str, Any], destination: Path) -> None:
+    """Small, fail-closed source fixes after archive checksum verification."""
+    if plugin["id"] != "terrain_3d":
+        return
+    if plugin.get("tag") != "v1.0.2-stable":
+        raise ValueError("Terrain3D patch requires a fresh review for the pinned release")
+    path = destination / "src/asset_dock.gd"
+    before = path.read_bytes()
+    old = b"func remove_dock(p_force: bool = false) -> void:\n\tplugin.remove_dock(_dock)\n"
+    new = old + (
+        b"\t# GO.: remove_dock only detaches the wrapper; the caller frees this panel.\n"
+        b"\t_dock.remove_child(self)\n\t_dock.queue_free()\n\t_dock = null\n"
+    )
+    if before.count(old) != 1 or b"# GO.: remove_dock" in before:
+        raise ValueError("Terrain3D dock cleanup source changed; refusing an ambiguous patch")
+    after = before.replace(old, new, 1)
+    path.write_bytes(after)
+    # Keep the unmodified archive provenance separate from the source patch record.
+    (destination / "go-release-patches.json").write_text(
+        json.dumps(
+            [
+                {
+                    "path": "src/asset_dock.gd",
+                    "reason": "Free the detached EditorDock wrapper and its icon resource at plugin shutdown",
+                    "before_sha256": hashlib.sha256(before).hexdigest(),
+                    "after_sha256": hashlib.sha256(after).hexdigest(),
+                }
+            ],
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+
 def unpack(data: bytes, plugin: dict[str, Any], output: Path, platform: str) -> None:
     if hashlib.sha256(data).hexdigest() != plugin["release_asset"]["sha256"]:
         raise ValueError(f"{plugin['id']}: release SHA-256 mismatch")
@@ -66,6 +101,7 @@ def unpack(data: bytes, plugin: dict[str, Any], output: Path, platform: str) -> 
                 raise ValueError(f"{plugin['id']}: missing pinned upstream license")
             license_path.parent.mkdir(parents=True, exist_ok=True)
             license_path.write_bytes(pinned_license.read_bytes())
+        apply_release_patches(plugin, destination)
         (output / plugin["id"] / ".release-origin.json").write_text(
             json.dumps(plugin["release_asset"], indent=2) + "\n", encoding="utf-8"
         )

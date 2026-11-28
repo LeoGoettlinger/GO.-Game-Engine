@@ -57,3 +57,19 @@ Reapply these patches after re-vendoring pinned upstream sources.
 
 Both changes preserve upstream licenses and must be reapplied after vendoring.
 Fresh compiled-editor startup confirmation is still required.
+
+## Terrain3D v1.0.2-stable release-source cleanup
+
+`misc/scripts/go_bundle_extensions.py` applies one source edit **after verifying
+its pinned release archive SHA-256**. In `src/asset_dock.gd`, `remove_dock()`
+previously detached but did not free the `EditorDock` wrapper created by
+`initialize()`. The owning editor plugin frees only the inner asset panel.
+The wrapper (including its icon texture) was left alive at shutdown.
+
+The GO. patch removes the panel from the detached wrapper, queues the wrapper
+for deletion, and clears its reference; the existing caller still owns/frees
+the panel. The patch requires the exact version and a unique original block,
+refuses duplicate application, and records original/patched file hashes in
+`go-release-patches.json` inside the addon. Archive provenance and binary bytes
+remain unchanged. No warning/error filtering is introduced. Seven local archive/
+patch tests pass; actual packaged-addon shutdown acceptance is still pending.
