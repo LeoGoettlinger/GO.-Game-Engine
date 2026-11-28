@@ -85,6 +85,10 @@ class EditorFileSystemDirectory;
 class EditorHelp : public VBoxContainer {
 	GDCLASS(EditorHelp, VBoxContainer);
 
+#ifdef GO_SUITE_TESTS_ENABLED
+	friend struct GoEditorHelpDocTest; // GO. deferred-shutdown regression only.
+#endif
+
 	enum MethodType {
 		METHOD_TYPE_METHOD,
 		METHOD_TYPE_CONSTRUCTOR,

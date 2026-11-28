@@ -3081,6 +3081,12 @@ void EditorHelp::_gen_doc_thread(void *p_udata) {
 }
 
 void EditorHelp::_gen_extensions_docs() {
+	// GO.: the cache worker queues this static callback, which can run during
+	// the final message-queue flush after EditorNode has cleaned up doc.
+	_wait_for_thread();
+	if (doc == nullptr) {
+		return;
+	}
 	doc->generate((DocTools::GENERATE_FLAG_SKIP_BASIC_TYPES | DocTools::GENERATE_FLAG_EXTENSION_CLASSES_ONLY));
 
 	// Append extra doc data, as it gets overridden by the generation step.

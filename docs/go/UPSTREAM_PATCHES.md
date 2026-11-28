@@ -5,6 +5,7 @@ with every new upstream-file patch so a later rebase/merge can be audited.
 
 | File | GO. change | Merge hint |
 | --- | --- | --- |
+| `editor/doc/editor_help.cpp/.h` | GO.-marked null-owner guard and worker join in deferred extension-doc generation; test-only friend for late-callback regression. | Preserve until upstream fixes cache callbacks flushed after `cleanup_doc()`; never recreate the documentation owner during shutdown. |
 | `version.py` | `name = "GO. Game Engine"`, `short_name = "go"`, GO. repository website; version stays `4.7.2`. | Keep the Godot version fields in sync with the selected stable tag; keep branding fields. |
 | `main/splash.png` | Replace game boot splash (800×600) with generated GO. art. | Generated asset; regenerate with `go_assets/make_splash.py`, do not hand-edit. |
 | `main/splash_editor.png` | **Added** editor splash (1152×648). | New file, absent upstream; build with `no_editor_splash=no`. |

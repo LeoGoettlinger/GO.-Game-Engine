@@ -1001,3 +1001,25 @@ process mappings and report nearest linker symbols. A synthetic relocation test
 rejects missing mappings and external-library frames. Annotation summaries now
 prioritize frames rather than import progress. These are diagnostic improvements,
 not a fix or approval of the native crashes. The next runtime result remains open.
+
+### Native crash root cause identified and guarded
+
+Symbolized candidate run **46193846282** resolves all four Linux crashes to the
+same path: `DocTools::generate()` → deferred extension documentation generation →
+`CallQueue::flush()`. The cache worker can queue this static callback before
+`EditorNode` calls `EditorHelp::cleanup_doc()`, which deletes and nulls `doc`;
+the final message-queue flush then dereferences that null owner. This explains
+why native extension classes expose the crash while an empty project does not.
+
+A six-line, GO.-marked upstream correction joins the documentation worker and
+returns when its owner has already been cleaned up. It does not skip extension
+loading, suppress import errors or recreate docs during shutdown. A native
+late-callback regression temporarily reproduces the cleaned-up owner state,
+queues the real callback and verifies it remains null. The patch and test-only
+friend are recorded in UPSTREAM_PATCHES.md. ChatHistory now requires seven cases.
+
+The a5f7177b layout regression correctly caught missing initial wrapping on the
+model-status label (wrapping was only set in an error callback). Its constructor
+now enables wrapping too; the assertion is unchanged. Local syntax and changed-
+file hooks pass. The new lifecycle fix still requires both platform native and
+plugin startup reruns before any compatibility/default-on claim is valid.

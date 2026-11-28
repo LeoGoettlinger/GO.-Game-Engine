@@ -749,6 +749,7 @@ GoAgenticsDock::GoAgenticsDock() {
 
 	model_status = memnew(Label);
 	model_status->set_text(TTR("Model catalog: offline fallback"));
+	model_status->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	model_status->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
 	add_child(model_status);
 

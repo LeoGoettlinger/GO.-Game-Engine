@@ -41,7 +41,10 @@
 #include "core/config/project_settings.h"
 #include "core/io/dir_access.h"
 #include "core/io/file_access.h"
+#include "core/object/callable_mp.h"
+#include "core/object/message_queue.h"
 #include "core/os/os.h"
+#include "editor/doc/editor_help.h"
 #include "scene/gui/check_button.h"
 #include "scene/gui/dialogs.h"
 #include "scene/gui/flow_container.h"
@@ -314,4 +317,26 @@ TEST_CASE("[GO.][ChatHistory][Editor] LFS operations own and release only their 
 TEST_CASE("[GO.][ChatHistory][Editor] Dock rows wrap and long workspace paths stay in a tooltip") {
 	GoChatHistoryDockTest fixture;
 	fixture.check_responsive_dock();
+}
+
+// Reproduce the late static callback without destroying the test editor's docs.
+struct GoEditorHelpDocTest {
+	static void check_late_callback() {
+		EditorHelp::_wait_for_thread();
+		DocTools *saved_doc = EditorHelp::doc;
+		DocTools *saved_extension_doc = EditorHelp::ext_doc;
+		DocTools extension_doc;
+		EditorHelp::doc = nullptr; // The state left by cleanup_doc().
+		EditorHelp::ext_doc = &extension_doc;
+		callable_mp_static(&EditorHelp::_gen_extensions_docs).call_deferred();
+		MessageQueue::get_singleton()->flush();
+		CHECK(EditorHelp::doc == nullptr); // Must not resurrect docs at shutdown.
+		CHECK(EditorHelp::ext_doc == &extension_doc);
+		EditorHelp::doc = saved_doc;
+		EditorHelp::ext_doc = saved_extension_doc;
+	}
+};
+
+TEST_CASE("[GO.][ChatHistory][Editor] Deferred extension docs ignore an already cleaned-up owner") {
+	GoEditorHelpDocTest::check_late_callback();
 }

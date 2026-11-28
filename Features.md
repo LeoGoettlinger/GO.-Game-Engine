@@ -858,3 +858,11 @@ zeigt noch Layoutprobleme und die falsche aktive Ansicht; sie ist nicht abgenomm
 Umbruchfähige Bedienzeilen und eine überprüfte 2D-Bereitschaft sind ergänzt.
 Die nativen Abstürze liegen laut GDB an gleichen Engine-Adressen; eine Linkerkarte
 soll die bisher fehlenden Funktionsnamen liefern. Keine Release-Freigabe.
+
+### Gemeinsame Ursache der nativen Abstürze
+
+Die Symbolkarte aus `46193846282` zeigt bei allen vier Linux-Addons denselben
+verzögerten Dokumentationsaufruf nach Freigabe der Editor-Hilfe. Dieser Aufruf
+ist jetzt mit einer gezielten Lebensdauerprüfung abgesichert; ein nativer
+Regressionstest ist ergänzt. Die Plugin-Fehlerprüfung bleibt unverändert streng.
+Die neue Korrektur ist noch nicht laufzeitbestätigt.
