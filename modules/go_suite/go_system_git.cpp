@@ -354,8 +354,7 @@ GitStatus parse_status_porcelain(const std::string &p_output) {
 		}
 		if (starts_with(line, "## ")) {
 			const std::string branch_info = line.substr(3);
-			const size_t dots = branch_info.find("...");
-			result.branch = trim(dots == std::string::npos ? branch_info : branch_info.substr(0, dots));
+			result.branch = parse_branch_name(branch_info);
 			result.ahead = parse_int_inside(branch_info, "ahead ");
 			result.behind = parse_int_inside(branch_info, "behind ");
 			continue;
@@ -396,6 +395,18 @@ GitStatus parse_status_porcelain_z(const std::string &p_output, std::string &r_e
 			r_error = "Invalid or incomplete NUL-delimited Git status";
 			return GitStatus();
 		}
+		if (p_output.compare(offset, 3, "## ") == 0) {
+			if (offset != 0) {
+				r_error = "Unexpected Git status branch header";
+				return GitStatus();
+			}
+			const GitStatus header = parse_status_porcelain(p_output.substr(offset, end - offset));
+			result.branch = header.branch;
+			result.ahead = header.ahead;
+			result.behind = header.behind;
+			offset = end + 1;
+			continue;
+		}
 		GitStatusEntry entry;
 		entry.index_status = p_output[offset];
 		entry.worktree_status = p_output[offset + 1];
@@ -428,6 +439,12 @@ std::string parse_branch_name(const std::string &p_output) {
 	std::string line = trim(lines[0]);
 	if (starts_with(line, "## ")) {
 		line = trim(line.substr(3));
+	}
+	for (const std::string &prefix : { std::string("No commits yet on "), std::string("Initial commit on ") }) {
+		if (starts_with(line, prefix)) {
+			line = line.substr(prefix.size());
+			break;
+		}
 	}
 	const size_t dots = line.find("...");
 	if (dots != std::string::npos) {

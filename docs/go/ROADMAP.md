@@ -937,3 +937,26 @@ push should be made while this full build runs: the cancellation behavior was
 not prevented by the workflow's own concurrency setting. Manual dispatch from
 the sandbox still returns HTTP 403. This is an execution limitation, not a test
 pass, and the last startup fix remains pending actual runtime confirmation.
+
+### Completed aebbd329 runtime diagnosis
+
+Full run **46071922912** built both editors and passed their headless startup
+checks: the LFS visibility-notification correction is runtime-confirmed. Both
+platforms then failed the native GitProcess suite (four cases passed, one failed):
+the NUL status parser treated `## No commits yet on master` as a changed file.
+The parser now handles branch headers separately, preserves ahead/behind counts,
+and normalizes unborn branch names. Standalone regressions cover clean/dirty
+headers, unborn branches and newline-containing paths without weakening the
+native indexed-deletion assertion.
+
+Independent plugin run **46071922933** identified two source-addon errors:
+Dialogic's synchronous offline callback accessed its version button before setup;
+Phantom Camera called `get_singleton` to test a not-yet-created manager. Both are
+patched with provenance. Several native addon import processes also returned
+nonzero without ERROR lines in the annotations; their exact return codes are now
+retained, with a negative regression. Native compatibility remains unresolved;
+no nonzero exit is ignored or relabeled as a successful import. Screenshot
+preservation **46071922969** could not supply images from this failed full run.
+
+The next source-matched chain must re-run these gates. No current release is
+approved and plugin defaults remain disabled.

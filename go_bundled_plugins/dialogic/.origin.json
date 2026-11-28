@@ -11,6 +11,7 @@
   "addon_path": "addons/dialogic",
   "patches": [
     "Disable editor update-check and download requests for pinned offline GO. bundles.",
-    "Clear event uses its supplied dialogic handler instance instead of the autoload global, matching the rest of _execute and allowing standalone parser checks."
+    "Clear event uses its supplied dialogic handler instance instead of the autoload global, matching the rest of _execute and allowing standalone parser checks.",
+    "Initialize the version indicator before emitting the synchronous offline update-check result."
   ]
 }

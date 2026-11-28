@@ -17,7 +17,7 @@ import go_plugin_startup_smoke as smoke
 
 
 class StartupTests(unittest.TestCase):
-    def check_result(self, output, expected, phases):
+    def check_result(self, output, expected, phases, exit_code=0):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             bundle = root / "go_bundled_plugins"
@@ -41,7 +41,7 @@ class StartupTests(unittest.TestCase):
                 patch.object(smoke, "ROOT", root),
                 patch("sys.argv", args),
                 patch.object(
-                    smoke.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, output, "")
+                    smoke.subprocess, "run", return_value=subprocess.CompletedProcess([], exit_code, output, "")
                 ) as run,
             ):
                 with redirect_stdout(io.StringIO()) as captured:
@@ -52,9 +52,15 @@ class StartupTests(unittest.TestCase):
                     project = Path(command[command.index("--path") + 1])
                     self.assertFalse(project.is_relative_to(root))
                 if expected:
-                    self.assertIn("SCRIPT ERROR: broken addon", captured.getvalue())
+                    if exit_code:
+                        self.assertIn(f"GO_PLUGIN_PROCESS_EXIT: {exit_code}", captured.getvalue())
+                    else:
+                        self.assertIn("SCRIPT ERROR: broken addon", captured.getvalue())
             summary = json.loads((root / "results/summary.json").read_text(encoding="utf-8"))
             self.assertEqual(bool(summary["failures"]), bool(expected))
+
+    def test_nonzero_native_exit_is_not_accepted_without_error_text(self):
+        self.check_result("Editor layout loaded", 1, 1, exit_code=-11)
 
     def test_import_then_enabled_startup(self):
         self.check_result("Editor started", 0, 2)

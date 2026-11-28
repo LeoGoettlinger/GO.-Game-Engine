@@ -68,6 +68,9 @@ def main() -> int:
                     )
                     text = ANSI.sub("", result.stdout + result.stderr)
                     failed = result.returncode != 0 or bool(re.search(r"(?m)^(?:SCRIPT ERROR|ERROR):", text))
+                    # Some native loaders terminate without an ERROR line. Keep
+                    # the exact return code in both artifact and annotation.
+                    text = f"GO_PLUGIN_PROCESS_EXIT: {result.returncode}\n" + text
                 except subprocess.TimeoutExpired:
                     text = "Editor startup timed out after 180 seconds"
                     failed = True
@@ -75,7 +78,7 @@ def main() -> int:
                 if failed:
                     failures.append(plugin["id"] + ":" + phase)
                     summary, _ = summarize(text)
-                    message = escape_command(failures[-1] + "\n" + summary[:12000])
+                    message = escape_command(failures[-1] + "\n" + text.splitlines()[0] + "\n" + summary[:12000])
                     print(f"::error title=Plugin startup smoke::{message}", flush=True)
                     break
             else:

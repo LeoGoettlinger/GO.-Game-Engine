@@ -613,6 +613,16 @@ void test_system_git() {
 
 	std::string status_error;
 	const std::string nul(1, '\0');
+	const GitStatus with_branch = parse_status_porcelain_z("## main...origin/main [ahead 2, behind 3]" + nul + "?? other\nfile.gd" + nul, status_error);
+	CHECK(status_error.empty());
+	CHECK(with_branch.branch == "main" && with_branch.ahead == 2 && with_branch.behind == 3);
+	CHECK(with_branch.entries.size() == 1 && with_branch.entries[0].path == "other\nfile.gd");
+	const GitStatus unborn = parse_status_porcelain_z("## No commits yet on main" + nul + "AD removed.txt" + nul, status_error);
+	CHECK(status_error.empty());
+	CHECK(unborn.branch == "main" && unborn.entries.size() == 1 && unborn.entries[0].path == "removed.txt");
+	CHECK(parse_branch_name("## Initial commit on main") == "main");
+	const GitStatus clean_branch = parse_status_porcelain_z("## main...origin/main" + nul, status_error);
+	CHECK(status_error.empty() && !clean_branch.has_changes && clean_branch.entries.empty());
 	const GitStatus nul_status = parse_status_porcelain_z("R  new \"name\".gd" + nul + "old\nname.gd" + nul + "?? other\nfile.gd" + nul, status_error);
 	CHECK(status_error.empty());
 	CHECK_EQ(nul_status.entries.size(), size_t(2));

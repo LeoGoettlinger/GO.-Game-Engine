@@ -10,6 +10,7 @@
   "source_subdir": "addons/phantom_camera",
   "addon_path": "addons/phantom_camera",
   "patches": [
-    "GO. offline policy: disable bundled addon update/download HTTP requests; GUT completes its asynchronous notification using local/cached metadata."
+    "GO. offline policy: disable bundled addon update/download HTTP requests; GUT completes its asynchronous notification using local/cached metadata.",
+    "Use Engine.has_singleton before accessing PhantomCameraManager during initial viewfinder setup."
   ]
 }

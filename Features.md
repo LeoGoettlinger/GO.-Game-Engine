@@ -832,3 +832,12 @@ lock/cancellation coverage is added; runtime confirmation remains pending.
 Runtime validation update: Linux compilation of ed6b1e53 passed, but startup
 caught an LFS-dialog signal registration error. Window-notification cleanup and
 a hide-while-running regression correct that path; native rerun is pending.
+
+### Aktuelle Laufzeitdiagnose (aebbd329)
+
+Beide Editor-Builds und Headless-Starts sind in `46071922912` erfolgreich.
+Der neue native Git-Status-Test deckte einen Branch-Kopfzeilenfehler auf; Parser
+und eigenständige Regressionen sind korrigiert. Der unabhängige Plugin-Test
+`46071922933` fand Startup-Reihenfolgefehler in Dialogic/Phantom Camera, ebenfalls
+korrigiert. Nicht erklärte Rückgabefehler mehrerer nativer Addons bleiben ein
+Release-Blocker; sie werden nicht unterdrückt. Die nächste Laufzeitprüfung steht aus.

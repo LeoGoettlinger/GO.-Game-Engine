@@ -13,8 +13,8 @@ the pristine upstream tree; reapply the patches below afterwards.
   `return null` at the end of the function. No plugin behavior changes for the two handled
   properties.
 
-This is the only source patch among the seven vendored GDScript plugins as of
-`4.7.2.go.0.1.0`. All other vendored files remain byte-identical to their pinned tarballs.
+This was the initial source patch. Additional compatibility and offline-policy
+patches are recorded below; patched files are not byte-identical to upstream.
 
 ## Dialogic 2 alpha-20
 
@@ -45,3 +45,15 @@ Together with the Dialogic patch, these remove all current `.request(...)`
 HTTP call sites in the eight vendored GDScript addons. Addons remain unsandboxed;
 this static policy check is not a guarantee against arbitrary third-party code.
 Reapply these patches after re-vendoring pinned upstream sources.
+
+## Startup ordering corrections
+
+- Dialogic `Editor/Common/update_manager.gd`: initialize the version indicator
+  before the synchronous offline completion signal. Previously the handler used
+  a null button, as confirmed in compiled GO. startup on both platforms.
+- Phantom Camera `scripts/panel/viewfinder/viewfinder.gd`: test manager existence
+  with `Engine.has_singleton` before retrieving it. `get_singleton` is not an
+  existence check and emits an engine error when initial startup has no manager.
+
+Both changes preserve upstream licenses and must be reapplied after vendoring.
+Fresh compiled-editor startup confirmation is still required.

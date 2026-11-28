@@ -20,9 +20,9 @@ var current_info: Dictionary
 var version_indicator: Button
 
 func _ready() -> void:
-	request_update_check()
-
+	# GO.: the offline result is synchronous, so initialize its UI first.
 	setup_version_indicator()
+	request_update_check()
 
 
 

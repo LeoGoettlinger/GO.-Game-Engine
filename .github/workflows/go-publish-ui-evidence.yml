@@ -3,7 +3,7 @@ name: GO. Preserve UI Evidence
 on:
   push:
     branches: [arena/a15e5657-go-game-engine]
-    paths: ['.github/workflows/go-publish-ui-evidence.yml', '.github/workflows/go-build.yml']
+    paths: ['.github/workflows/go-publish-ui-evidence.yml', '.github/workflows/go-build.yml', 'modules/go_suite/**', 'go_bundled_plugins/**', 'misc/scripts/go_plugin_startup_smoke.py']
   workflow_dispatch:
     inputs:
       run_id:
