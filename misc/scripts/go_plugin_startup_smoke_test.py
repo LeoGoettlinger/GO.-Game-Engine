@@ -59,6 +59,17 @@ class StartupTests(unittest.TestCase):
             summary = json.loads((root / "results/summary.json").read_text(encoding="utf-8"))
             self.assertEqual(bool(summary["failures"]), bool(expected))
 
+    def test_backtrace_keeps_timeout_and_never_uses_shell(self):
+        with (
+            patch.object(smoke.shutil, "which", return_value="/usr/bin/gdb"),
+            patch.object(smoke.subprocess, "run", side_effect=subprocess.TimeoutExpired(["gdb"], 180)) as run,
+        ):
+            self.assertIn(
+                "original plugin failure remains unresolved", smoke.capture_backtrace(["editor", "--import"], {})
+            )
+            self.assertNotIn("shell", run.call_args.kwargs)
+            self.assertEqual(run.call_args.args[0][-3:], ["--args", "editor", "--import"])
+
     def test_nonzero_native_exit_is_not_accepted_without_error_text(self):
         self.check_result("Editor layout loaded", 1, 1, exit_code=-11)
 

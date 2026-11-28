@@ -117,15 +117,21 @@ jobs:
         run: |
           python misc/scripts/go_validate_plugins.py
           python misc/scripts/go_bundle_extensions.py --platform ${{ matrix.platform }} --output .cache/go-extensions
+      - name: Install native crash diagnostics
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y gdb
       - name: Test each addon in the compiled candidate
         shell: bash
         run: |
           if [ "${{ matrix.platform }}" = "linux" ]; then
             EDITOR=bin/godot.linuxbsd.editor.x86_64
+            DEBUG_ARGS=(--backtrace)
           else
             EDITOR=bin/godot.windows.editor.x86_64.exe
+            DEBUG_ARGS=()
           fi
-          python misc/scripts/go_plugin_startup_smoke.py --editor "$EDITOR" \
+          python misc/scripts/go_plugin_startup_smoke.py --editor "$EDITOR" "${DEBUG_ARGS[@]}" \
             --extensions-dir .cache/go-extensions --output go-plugin-validation
       - uses: actions/upload-artifact@v4
         if: always()

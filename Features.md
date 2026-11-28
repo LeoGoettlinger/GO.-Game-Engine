@@ -841,3 +841,11 @@ und eigenständige Regressionen sind korrigiert. Der unabhängige Plugin-Test
 `46071922933` fand Startup-Reihenfolgefehler in Dialogic/Phantom Camera, ebenfalls
 korrigiert. Nicht erklärte Rückgabefehler mehrerer nativer Addons bleiben ein
 Release-Blocker; sie werden nicht unterdrückt. Die nächste Laufzeitprüfung steht aus.
+
+### Native Abnahme bei 2b239798
+
+Alle sieben nativen GO.-Testsuiten und Editor-Starts bestehen jetzt auf Windows
+und Linux (`46185832872`); auch die acht GDScript-Addon-Starttests sind ohne Fehler
+(`46185832877`). Die nativen Addons bleiben gesperrt: drei Windows-Zugriffsverletzungen
+und vier Linux-Abbrüche verhindern die Release-Freigabe. Ein begrenzter
+GDB-Diagnosenachlauf ist vorbereitet; Abstürze werden nicht ignoriert.

@@ -20,11 +20,55 @@ from go_annotate_build_log import ANSI, escape_command, summarize
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def capture_backtrace(command: list[str], env: dict[str, str]) -> str:
+    """Diagnostic rerun only: it must never turn the original failure into a pass."""
+    debugger = shutil.which("gdb")
+    if debugger is None:
+        return "GDB unavailable; original plugin failure remains unresolved\n"
+    try:
+        result = subprocess.run(
+            [
+                debugger,
+                "--batch",
+                "--quiet",
+                "--nx",
+                "--nh",
+                "-iex",
+                "set auto-load off",
+                "-ex",
+                "set debuginfod enabled off",
+                "-ex",
+                "set pagination off",
+                "-ex",
+                "set print thread-events off",
+                "-ex",
+                "run",
+                "-ex",
+                "bt 40",
+                "-ex",
+                "info sharedlibrary",
+                "--args",
+                *command,
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=180,
+        )
+        return str(ANSI.sub("", result.stdout + result.stderr)[-32000:])
+    except subprocess.TimeoutExpired:
+        return "GDB diagnostic exceeded 180 seconds; original plugin failure remains unresolved\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--editor", type=Path, required=True)
     parser.add_argument("--extensions-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--backtrace", action="store_true", help="Rerun failed native fixtures under GDB for diagnostics"
+    )
     args = parser.parse_args()
     editor = args.editor.resolve()
     output = args.output.resolve()
@@ -80,6 +124,17 @@ def main() -> int:
                     summary, _ = summarize(text)
                     message = escape_command(failures[-1] + "\n" + text.splitlines()[0] + "\n" + summary[:12000])
                     print(f"::error title=Plugin startup smoke::{message}", flush=True)
+                    if args.backtrace and plugin["type"] == "gdextension":
+                        # Reproduce first discovery, not a cached second launch.
+                        # This directory belongs exclusively to this disposable fixture.
+                        if phase == "import":
+                            shutil.rmtree(project / ".godot", ignore_errors=True)
+                        trace = capture_backtrace(command, env)
+                        (output / f"{plugin['id']}-{phase}-backtrace.log").write_text(trace, encoding="utf-8")
+                        print(
+                            f"::error title=Native plugin diagnostic::{escape_command(plugin['id'] + chr(10) + trace[-12000:])}",
+                            flush=True,
+                        )
                     break
             else:
                 print(f"GO_PLUGIN_STARTUP_OK: {plugin['id']}", flush=True)

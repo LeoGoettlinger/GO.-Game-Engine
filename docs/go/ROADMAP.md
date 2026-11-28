@@ -960,3 +960,22 @@ preservation **46071922969** could not supply images from this failed full run.
 
 The next source-matched chain must re-run these gates. No current release is
 approved and plugin defaults remain disabled.
+
+### Native acceptance at 2b239798
+
+Full run **46185832872** has passed editor startup and **all seven native GO.
+suites on both Windows and Linux**, including GitProcess, SceneUndo, AutoOverlay,
+AutoFlow, GitClose, ChatHistory and ReadTools. Quick run **46185832876** passed.
+Independent plugin run **46185832877** no longer reports errors in any of the
+eight source addons, confirming the Dialogic/Phantom Camera corrections.
+
+Native addons remain a release blocker: Debug Draw 3D, Terrain3D and the Git
+plugin terminate Windows with access violation 3221225477 (0xC0000005); those
+three plus LimboAI terminate Linux with SIGABRT (-6) during first import/exit.
+No failing native import is treated as accepted. Linux candidate validation now
+has an optional bounded GDB rerun, with auto-loading/debuginfod disabled, a fresh
+fixture cache and stack/library output retained in artifacts and annotations.
+Diagnostic reruns never change the original failing verdict. A mocked debugger
+timeout/no-shell test passes. The diagnostic change is queued for push only after
+the active full build ends, to avoid canceling its remaining template/export/UI
+gates. Neither the debugger result nor current release acceptance is known yet.
