@@ -33,17 +33,20 @@ still withheld for the remaining interaction gates listed here.
   dock bounds, absolute client bounds and runtime-error rejection are enforced.
   Use `evidence/9569e269-editor-only/`, not the older full-build capture, whose
   workflow snapshot still forcibly resized X11 windows after readiness.
-- **Windows visual approval remains blocked.** Native OpenGL window creation on
-  the hosted runner failed, even with checksum-pinned CI-only Mesa OpenGL. Mesa
-  itself loads successfully. A separate pinned Vulkan-loader/lavapipe path is
-  now being tested; these test dependencies are not added to release archives.
-  A failed or blank desktop is never accepted as a screenshot pass.
+- **Windows and Linux candidate UI gate 46297861562 passed.** Windows native
+  rendering works with a pinned, CI-only Vulkan loader and Mesa lavapipe. The
+  elevated runner required a disposable registry ICD entry, not environment
+  overrides. Native physical-pixel client bounds and runtime-error checks pass.
+  The actual Windows screenshot was reviewed: scene, menus, both GO. docks and
+  privacy text are visible at 1920×1080. Evidence is preserved in
+  `evidence/9569e269-editor-only-windows-46297861562/`. Software driver files are
+  never added to release archives. This does not prove every GPU or resolution.
 - Remaining end-to-end gates: live approved agent tool edits, Automatic Commit
   using a live free-model message against a local bare remote, actual background
-  input rejection and UI recovery after push rejection, plus Windows visual
-  review. Native offline tests cover these transaction/approval safeguards, but
+  input rejection and UI recovery after push rejection, with Windows visual
+  review now passed. Native offline tests cover these transaction/approval safeguards, but
   are not represented as the missing live UI interaction evidence.
-- Six capture/live-fixture safety tests, five export-orchestration tests and the
+- Eight capture/live-fixture safety tests, five export-orchestration tests and the
   relevant changed-file hooks pass locally. Engine sources were not changed for
   the new artifact-based acceptance workflows. No tag/release has been published.
 
