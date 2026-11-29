@@ -18,6 +18,7 @@ on:
       - '.github/workflows/go-release-acceptance.yml'
       - 'misc/scripts/go_release_smoke.py'
       - 'misc/scripts/go_release_smoke_test.py'
+      - '.github/workflows/go-editor-candidate-ui.yml'
   pull_request:
     types: [opened, labeled, synchronize, reopened]
 
