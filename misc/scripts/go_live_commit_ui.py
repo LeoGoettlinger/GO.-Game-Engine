@@ -32,7 +32,7 @@ def prepare(project: Path) -> None:
     git(project, "push", "-u", "origin", "main")
     (project / "synthetic-note.txt").write_text("Synthetic acceptance: document blue player movement.\n")
     hook = project / ".git/hooks/pre-push"
-    hook.write_text("#!/bin/sh\ntouch \"$(git rev-parse --git-dir)/go-ui-pushing\"\nsleep 12\n")
+    hook.write_text('#!/bin/sh\ntouch "$(git rev-parse --git-dir)/go-ui-pushing"\nsleep 12\n')
     hook.chmod(0o755)
 
 
@@ -100,5 +100,18 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
     from go_live_editor_interaction import exercise as chat
 
     chat(project, log_path, origin)
-    (logs / "commit-result.json").write_text(json.dumps({"passed": True, "before": before, "after": after, "subject": subject, "remote": "disposable local bare repository", "scope": "actual confirmation, live non-fallback message, commit and push, subsequent native chat; lock-input screenshots require review; push rejection not covered"}, indent=2) + "\n")
+    (logs / "commit-result.json").write_text(
+        json.dumps(
+            {
+                "passed": True,
+                "before": before,
+                "after": after,
+                "subject": subject,
+                "remote": "disposable local bare repository",
+                "scope": "actual confirmation, live non-fallback message, commit and push, subsequent native chat; lock-input screenshots require review; push rejection not covered",
+            },
+            indent=2,
+        )
+        + "\n"
+    )
     print("GO_LIVE_COMMIT_OK: actual UI commit/push and subsequent live chat")
