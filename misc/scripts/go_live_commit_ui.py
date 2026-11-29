@@ -25,6 +25,10 @@ def prepare(project: Path) -> None:
     git(project, "init", "-b", "main")
     git(project, "config", "user.name", "GO Synthetic Acceptance")
     git(project, "config", "user.email", "synthetic@example.invalid")
+    with (project / "project.godot").open("a") as config:
+        config.write(
+            "\n[go]\ngit_suite/enabled=true\ngit_suite/remind_on_open=false\ngit_suite/remind_on_close=false\ngit_suite/lfs/enabled=false\n"
+        )
     (project / ".gitignore").write_text(".godot/\n")
     git(project, "add", ".")
     git(project, "commit", "-m", "test: initialize synthetic fixture")
