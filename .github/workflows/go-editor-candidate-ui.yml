@@ -146,6 +146,11 @@ jobs:
           manifest['ICD']['library_path'] = str(target / 'vulkan_lvp.dll')
           icd = target / 'go-ci-lavapipe.json'
           icd.write_text(json.dumps(manifest))
+          # Elevated hosted runners ignore Vulkan driver environment overrides.
+          # Register only inside this disposable CI VM; never in release packages.
+          import winreg
+          with winreg.CreateKeyEx(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Khronos\Vulkan\Drivers', 0, winreg.KEY_WRITE | winreg.KEY_WOW64_64KEY) as key:
+              winreg.SetValueEx(key, str(icd), 0, winreg.REG_DWORD, 0)
           with open(os.environ['GITHUB_ENV'], 'a') as output:
               output.write('VK_DRIVER_FILES=' + str(icd) + '\n')
               output.write('VK_ICD_FILENAMES=' + str(icd) + '\n')
