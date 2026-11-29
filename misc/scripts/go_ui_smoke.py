@@ -56,12 +56,31 @@ def main() -> int:
                     if process.poll() is not None or time.monotonic() >= deadline:
                         raise RuntimeError("Editor did not confirm the loaded 2D player scene")
                     time.sleep(0.1)
-            if not args.player:
-                window_id = window.stdout.splitlines()[0]
-                subprocess.run(["xdotool", "windowsize", "--sync", window_id, "1560", "960"], timeout=15, check=True)
-                subprocess.run(["xdotool", "windowmove", "--sync", window_id, "20", "20"], timeout=15, check=True)
-            # Render the final geometry, not the initial small splash window.
+            # Never force an X11 resize after the engine validated its layout.
+            # Respect the native minimum size; reject an off-screen window rather
+            # than capturing a cropped desktop and calling it UI acceptance.
             time.sleep(3)
+            for window_id in window.stdout.splitlines():
+                result = subprocess.run(
+                    ["xdotool", "getwindowgeometry", "--shell", window_id],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    check=True,
+                )
+                geometry = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+                display = subprocess.run(
+                    ["xdotool", "getdisplaygeometry"],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    check=True,
+                )
+                screen_width, screen_height = map(int, display.stdout.split())
+                x, y, width, height = (int(geometry[key]) for key in ("X", "Y", "WIDTH", "HEIGHT"))
+                print(f"GO_CAPTURE_GEOMETRY: window={x},{y},{width},{height} screen={screen_width},{screen_height}")
+                if x < 0 or y < 0 or x + width > screen_width or y + height > screen_height:
+                    raise RuntimeError("Visible window extends beyond the capture display")
             if process.poll() is not None:
                 raise RuntimeError("Editor exited before screenshot capture")
             subprocess.run(["scrot", str(args.output.resolve())], timeout=30, check=True)

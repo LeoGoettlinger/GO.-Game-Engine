@@ -3,7 +3,7 @@ name: GO. Candidate Editor UI
 on:
   push:
     branches: [arena/a15e5657-go-game-engine]
-    paths: ['.github/workflows/go-editor-candidate-ui.yml']
+    paths: ['.github/workflows/go-editor-candidate-ui.yml', 'misc/scripts/go_ui_smoke.py', 'misc/scripts/go_ui_smoke_test.py']
   workflow_dispatch:
     inputs:
       run_id:
@@ -82,7 +82,7 @@ jobs:
               prepare_project(project, 'linux', editor, editor, True)
               env = isolated_env(root / 'profile')
               run_step('agent-creation', [str(editor), '--headless', '--editor', '--path', str(project), '--', '--go-agent-acceptance'], project, env, logs, 'GO_AGENT_SCENE_OK')
-              command = ['xvfb-run', '-a', '-s', '-screen 0 1600x1000x24', sys.executable,
+              command = ['xvfb-run', '-a', '-s', '-screen 0 1920x1200x24', sys.executable,
                          str(Path('misc/scripts/go_ui_smoke.py').resolve()), '--editor', str(editor),
                          '--project', str(project), '--output', str(logs / 'editor-ui.png')]
               run_step('editor-capture', command, project, env, logs, 'GO_EDITOR_UI_CAPTURED')
@@ -101,7 +101,7 @@ jobs:
         run: |
           target="docs/go/evidence/${SOURCE_SHA:0:8}-editor-only"
           mkdir -p "$target"
-          cp go-candidate-ui/editor-ui.png go-candidate-ui/provenance.json "$target/"
+          cp go-candidate-ui/editor-ui.png go-candidate-ui/editor-ui.log go-candidate-ui/editor-capture.log go-candidate-ui/provenance.json "$target/"
           git config user.name 'GO. validation'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$target"

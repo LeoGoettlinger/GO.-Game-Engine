@@ -14,7 +14,7 @@ import go_ui_smoke as smoke
 
 
 class CaptureTests(unittest.TestCase):
-    def exercise(self, ready):
+    def exercise(self, ready, offscreen=False):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / ".go_agent_acceptance").write_text("fixture", encoding="utf-8")
@@ -34,7 +34,12 @@ class CaptureTests(unittest.TestCase):
                 commands.append(command)
                 if command[0] == "scrot":
                     Path(command[1]).write_bytes(b"mock capture" * 200)
-                return subprocess.CompletedProcess(command, 0, "99\n", "")
+                text = "99\n"
+                if "getwindowgeometry" in command:
+                    text = f"X=20\nY=20\nWIDTH={2000 if offscreen else 1560}\nHEIGHT=960\n"
+                elif "getdisplaygeometry" in command:
+                    text = "1920 1200\n"
+                return subprocess.CompletedProcess(command, 0, text, "")
 
             with (
                 patch(
@@ -45,18 +50,22 @@ class CaptureTests(unittest.TestCase):
                 patch.object(smoke.subprocess, "run", side_effect=run),
                 patch.object(smoke.time, "sleep"),
             ):
-                if ready:
+                if ready and not offscreen:
                     self.assertEqual(smoke.main(), 0)
                 else:
                     with self.assertRaises(RuntimeError):
                         smoke.main()
             self.assertIn("--go-ui-acceptance", launches[0])
             self.assertIn("1560x960", launches[0])
-            self.assertEqual(any(c[0] == "scrot" for c in commands), ready)
-            self.assertEqual(output.exists(), ready)
+            self.assertFalse(any("windowsize" in c or "windowmove" in c for c in commands))
+            self.assertEqual(any(c[0] == "scrot" for c in commands), ready and not offscreen)
+            self.assertEqual(output.exists(), ready and not offscreen)
 
-    def test_ready_scene_is_resized_before_capture(self):
+    def test_ready_scene_is_captured_without_forcing_native_resize(self):
         self.exercise(True)
+
+    def test_offscreen_window_refuses_capture(self):
+        self.exercise(True, offscreen=True)
 
     def test_missing_scene_readiness_refuses_capture(self):
         self.exercise(False)
