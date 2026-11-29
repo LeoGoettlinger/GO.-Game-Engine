@@ -101,7 +101,7 @@ class CaptureTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as temporary,
             patch.object(live, "git", return_value="https://example.invalid/repo"),
-            patch.object(live, "click") as click,
+            patch.object(live.subprocess, "run") as click,
         ):
             root = Path(temporary)
             (root / ".go_agent_acceptance").write_text("fixture")

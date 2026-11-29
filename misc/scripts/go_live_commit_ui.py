@@ -4,11 +4,8 @@
 # Copyright (c) 2026 SampleCraft / GO. Game Engine contributors
 # SPDX-License-Identifier: MIT
 
-import csv
-import io
 import json
 import subprocess
-import tempfile
 import time
 from pathlib import Path
 
@@ -40,41 +37,6 @@ def prepare(project: Path) -> None:
     hook.chmod(0o755)
 
 
-def click(words: set[str], evidence: Path) -> None:
-    from PIL import Image, ImageOps
-
-    subprocess.run(["scrot", str(evidence)], check=True, timeout=10)
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "ocr.png"
-        with Image.open(evidence) as source:
-            # Remove the dark button backgrounds before inversion; otherwise
-            # Tesseract treats bright button outlines as strokes in the labels.
-            ImageOps.invert(source.convert("L").point(lambda pixel: 255 if pixel > 150 else 0)).resize((
-                source.width * 2,
-                source.height * 2,
-            )).save(path)
-        text = subprocess.check_output(["tesseract", str(path), "stdout", "--psm", "11", "tsv"], text=True, timeout=30)
-    groups = {}
-    for row in csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE):
-        if row.get("text", "").strip():
-            key = tuple(row[k] for k in ("block_num", "par_num", "line_num"))
-            groups.setdefault(key, []).append(row)
-    matches = []
-    for rows in groups.values():
-        normalized = {r["text"].lower().strip('“”".,[]|') for r in rows}
-        if words == {"refresh"} and not {"commit", "pull", "push"}.issubset(normalized):
-            continue
-        if words.issubset(normalized) and len(normalized) <= 7:
-            matches.append([r for r in rows if r["text"].lower().strip('“”".,[]|') in words])
-    if len(matches) != 1:
-        raise RuntimeError(f"Ambiguous control {words}: {[[r['text'] for r in rows] for rows in groups.values()]}")
-    rows = matches[0]
-    x = min(int(r["left"]) for r in rows) // 2 + 8
-    y = min(int(r["top"]) for r in rows) // 2 + 6
-    subprocess.run(["xdotool", "mousemove", "--sync", str(x), str(y), "click", "1"], check=True, timeout=10)
-    time.sleep(0.5)
-
-
 def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
     if not (project / ".go_agent_acceptance").is_file():
         raise RuntimeError("Not a synthetic fixture")
@@ -83,10 +45,38 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
         raise RuntimeError("Only the disposable local bare remote is permitted")
     before = git(project, "rev-parse", "HEAD")
     logs = log_path.parent
-    click({"refresh"}, logs / "commit-refresh.png")
+    import re
+
+    text = log_path.read_text()
+    match = re.search(
+        r"GO_EDITOR_DOCK_BOUNDS: GO_ Git Suite \[P: \(([\d.]+), ([\d.]+)\), S: \(([\d.]+), ([\d.]+)\)\]", text
+    )
+    if not match or tuple(map(float, match.groups())) != (1395.0, 650.0, 320.0, 521.0):
+        raise RuntimeError("Git fixture layout changed; review before interaction")
+
+    # Coordinates relative to the native dock, checked against reviewed captures.
+    # OCR was unstable on antialiased enabled/disabled button labels.
+    def press(offset_x: int, offset_y: int, name: str) -> None:
+        subprocess.run(["scrot", str(logs / name)], check=True)
+        subprocess.run(
+            [
+                "xdotool",
+                "mousemove",
+                "--sync",
+                str(origin[0] + 1395 + offset_x),
+                str(origin[1] + 650 + offset_y),
+                "click",
+                "1",
+            ],
+            check=True,
+        )
+        time.sleep(0.5)
+
+    press(40, 82, "commit-refresh.png")
     time.sleep(3)
-    click({"automatic", "commit"}, logs / "commit-before.png")
-    click({"commit", "and", "push"}, logs / "commit-confirmation.png")
+    press(80, 156, "commit-before.png")
+    subprocess.run(["scrot", str(logs / "commit-confirmation.png")], check=True)
+    subprocess.run(["xdotool", "key", "--clearmodifiers", "Return"], check=True)
     marker = project / ".git/go-ui-pushing"
     deadline = time.monotonic() + 150
     while not marker.exists():
