@@ -90,6 +90,16 @@ jobs:
           report['image_sha256'] = hashlib.sha256((logs / 'editor-ui.png').read_bytes()).hexdigest()
           report_path.write_text(json.dumps(report, indent=2) + '\n')
           PY
+      - name: Annotate failed capture diagnostics
+        if: failure()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for path in Path('go-candidate-ui').glob('*.log'):
+              text = path.read_text(errors='replace')[-9000:]
+              text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::error title={path.name}::{text}')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
