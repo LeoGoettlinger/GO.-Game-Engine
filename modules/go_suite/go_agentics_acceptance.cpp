@@ -36,6 +36,7 @@
 #ifdef GO_SUITE_TESTS_ENABLED
 #include "go_agentics_tool_bridge.h"
 #include "go_agentics_tools.h"
+#include "go_suite_registry.h"
 #include "go_system_git_runner.h"
 
 #include "core/config/project_settings.h"
@@ -105,7 +106,30 @@ void go_ui_acceptance_tick() {
 	// Require real elapsed stability, not an arbitrary number of fast frames.
 	if (now - stable_screen_since >= 2000) {
 		announced = true;
-		print_line("GO_EDITOR_UI_READY: player scene loaded and 2D workspace settled");
+		for (EditorDock *dock : { GoSuiteRegistry::get_git_dock(), GoSuiteRegistry::get_agentics_dock() }) {
+			if (dock == nullptr || !dock->is_visible_in_tree()) {
+				print_line("GO_EDITOR_UI_FAILED: required GO. dock is not visible");
+				SceneTree::get_singleton()->quit(1);
+				return;
+			}
+			const Rect2 bounds = dock->get_global_rect();
+			const Rect2 viewport = dock->get_viewport_rect();
+			print_line("GO_EDITOR_DOCK_BOUNDS: " + dock->get_name() + " " + String(bounds) + " viewport=" + String(viewport));
+			if (bounds.position.x < 0 || bounds.get_end().x > viewport.size.x + 1) {
+				print_line("GO_EDITOR_UI_FAILED: dock extends beyond the visible viewport");
+				SceneTree::get_singleton()->quit(1);
+				return;
+			}
+			for (int i = 0; i < dock->get_child_count(); ++i) {
+				Control *content = Object::cast_to<Control>(dock->get_child(i));
+				if (content != nullptr && content->is_visible_in_tree() && content->get_global_rect().get_end().x > MIN(bounds.get_end().x, viewport.size.x) + 1) {
+					print_line("GO_EDITOR_UI_FAILED: dock content overflows its visible column");
+					SceneTree::get_singleton()->quit(1);
+					return;
+				}
+			}
+		}
+		print_line("GO_EDITOR_UI_READY: player scene loaded, docks within viewport and 2D workspace settled");
 	}
 }
 

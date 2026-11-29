@@ -677,7 +677,9 @@ void GoAgenticsDock::_bind_methods() {
 GoAgenticsDock::GoAgenticsDock() {
 	_load_history();
 	history.new_session();
-	set_custom_minimum_size(Size2(240, 0) * EDSCALE);
+	// Let the dock's actual column width drive wrapping; a hard 240+ pixel
+	// minimum can extend beyond a narrow right-hand column after layout restore.
+	set_custom_minimum_size(Size2(180, 0) * EDSCALE);
 	set_v_size_flags(Control::SIZE_EXPAND_FILL);
 
 	Label *title = memnew(Label);
@@ -722,9 +724,9 @@ GoAgenticsDock::GoAgenticsDock() {
 	auto_approve->set_tooltip_text(TTR("Explicitly approve all enabled scene edits for this conversation."));
 	top_row->add_child(auto_approve);
 	scene_tools = memnew(CheckButton);
-	scene_tools->set_text(TTR("Project tools (experimental)"));
+	scene_tools->set_text(TTR("Project tools"));
 	scene_tools->set_clip_text(true);
-	scene_tools->set_tooltip_text(TTR("Bounded project text reads/search, undoable scene edits and guarded text-file changes. File changes always require separate approval and use local backups, not scene Undo/Redo. Scene opening and project run/stop require separate execution approval. No arbitrary commands. Uses native tool calls when supported, otherwise the guarded JSON fallback."));
+	scene_tools->set_tooltip_text(TTR("Experimental. Bounded project text reads/search, undoable scene edits and guarded text-file changes. File changes always require separate approval and use local backups, not scene Undo/Redo. Scene opening and project run/stop require separate execution approval. No arbitrary commands. Uses native tool calls when supported, otherwise the guarded JSON fallback."));
 	add_child(scene_tools);
 	approval = memnew(ConfirmationDialog);
 	approval->set_title(TTR("Code Agentics: Confirm Change"));
@@ -764,7 +766,8 @@ GoAgenticsDock::GoAgenticsDock() {
 	add_child(chat_display);
 
 	chat_input = memnew(TextEdit);
-	chat_input->set_placeholder(TTR("Ask Code Agentics about this project…"));
+	chat_input->set_placeholder(TTR("Ask about this project…"));
+	chat_input->set_line_wrapping_mode(TextEdit::LINE_WRAPPING_BOUNDARY);
 	chat_input->set_custom_minimum_size(Size2(0, 80) * EDSCALE);
 	chat_input->connect("gui_input", callable_mp(this, &GoAgenticsDock::_on_chat_input_gui_input));
 	add_child(chat_input);

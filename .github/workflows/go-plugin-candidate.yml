@@ -26,7 +26,8 @@ jobs:
       matrix:
         platform: ${{ fromJSON(inputs.platform == 'linux' && '["linux"]' || inputs.platform == 'windows' && '["windows"]' || '["linux","windows"]') }}
     runs-on: ${{ matrix.platform == 'windows' && 'windows-2022' || 'ubuntu-22.04' }}
-    timeout-minutes: 150
+    # Includes the serialized full-build queue plus compilation, not just tests.
+    timeout-minutes: 330
     steps:
       - uses: actions/setup-python@v5
         with:
@@ -75,7 +76,8 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write('sha=' + run['head_sha'] + '\n')
               output.write('run_id=' + run_id + '\n')
-          deadline = time.monotonic() + 90 * 60
+          print(f'Waiting for source-matched editor artifact from run {run_id}', flush=True)
+          deadline = time.monotonic() + 300 * 60
           while time.monotonic() < deadline:
               artifacts = json.loads(subprocess.check_output([
                   'gh', 'api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{run_id}/artifacts'
@@ -90,6 +92,7 @@ jobs:
                   raise SystemExit('Full build ended without the required editor candidate')
               time.sleep(60)
           else:
+              print(f'::error title=Candidate artifact timeout::Run {run_id} did not upload the {os.environ["PLATFORM"]} editor within 300 minutes; no plugin test was executed.', flush=True)
               raise SystemExit('Timed out waiting for compiled editor candidate')
           PY
       - uses: actions/checkout@v4

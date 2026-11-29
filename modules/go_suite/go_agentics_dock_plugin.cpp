@@ -54,7 +54,7 @@ void GoAgenticsDockPlugin::_notification(int p_what) {
 			dock->set_layout_key("go_code_agentics");
 			dock->set_dock_icon(go_suite::agentics_dock_icon());
 			dock->set_default_slot(EditorDock::DOCK_SLOT_RIGHT_UR);
-			dock->set_custom_minimum_size(Size2(240, 0) * EDSCALE);
+			dock->set_custom_minimum_size(Size2(180, 0) * EDSCALE);
 
 			content = memnew(GoAgenticsDock);
 			dock->add_child(content);

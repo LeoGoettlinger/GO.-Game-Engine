@@ -97,6 +97,7 @@ struct GoChatHistoryDockTest {
 		CHECK(dock->model_picker->get_clip_text());
 		CHECK_FALSE(dock->model_picker->is_fit_to_longest_item());
 		CHECK(dock->scene_tools->get_clip_text());
+		CHECK(dock->chat_input->get_line_wrapping_mode() == TextEdit::LINE_WRAPPING_BOUNDARY);
 		CHECK(flow_rows == 2);
 		CHECK(wrapped_labels >= 3);
 		CHECK(locked_workspace);
