@@ -176,8 +176,11 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
             subprocess.run(["scrot", str(logs / "agent-failed.png")], check=True)
             raise RuntimeError("Live agent did not reach the separate file approval")
         time.sleep(0.2)
-    subprocess.run(["scrot", str(logs / "agent-approval.png")], check=True)
-    input_event("key", "--clearmodifiers", "Return")
+    from go_project_dialog_ui import click_text
+
+    # A clipped approval dialog must fail even if keyboard shortcuts could
+    # approve it. Require a visible Apply button and click that actual control.
+    click_text(logs / "agent-approval.png", {"apply"}, exact=True, title="Code Agentics: Confirm Change")
     deadline = time.monotonic() + 90
     while True:
         history = (project / ".godot/editor/go_chat_history.json").read_text()

@@ -24,15 +24,15 @@ def input_command(*args: str) -> None:
     subprocess.run(["xdotool", *args], check=True, timeout=15)
 
 
-def click_text(image: Path, words: set[str], exact: bool = False) -> None:
+def click_text(image: Path, words: set[str], exact: bool = False, title: str = "Create New Project") -> None:
     subprocess.run(["scrot", str(image)], check=True, timeout=15)
     from PIL import Image, ImageOps
 
     windows = subprocess.check_output(
-        ["xdotool", "search", "--onlyvisible", "--name", "^Create New Project$"], text=True, timeout=15
+        ["xdotool", "search", "--onlyvisible", "--name", "^" + re.escape(title) + "$"], text=True, timeout=15
     ).splitlines()
     if len(windows) != 1:
-        raise RuntimeError("Expected exactly one real Create New Project dialog")
+        raise RuntimeError(f"Expected exactly one real {title} dialog")
     info = subprocess.check_output(["xwininfo", "-id", windows[0]], text=True, timeout=15)
     values = []
     for label in ("Absolute upper-left X", "Absolute upper-left Y", "Width", "Height"):
@@ -41,6 +41,11 @@ def click_text(image: Path, words: set[str], exact: bool = False) -> None:
             raise RuntimeError("Missing native dialog geometry")
         values.append(int(match[1]))
     x, y, width, height = values
+    screen_width, screen_height = map(
+        int, subprocess.check_output(["xdotool", "getdisplaygeometry"], text=True, timeout=15).split()
+    )
+    if x < 0 or y < 0 or x + width > screen_width or y + height > screen_height:
+        raise RuntimeError(f"{title} extends beyond the actual desktop")
     # OCR preprocessing is temporary only. Evidence always retains the original
     # untouched desktop screenshot, not an enhanced image.
     with tempfile.TemporaryDirectory(prefix="go-dialog-ocr-") as temporary:
@@ -52,7 +57,7 @@ def click_text(image: Path, words: set[str], exact: bool = False) -> None:
             ["tesseract", str(ocr_path), "stdout", "--psm", "11", "tsv"], text=True, timeout=30
         )
     groups: dict[tuple[str, ...], list[dict[str, str]]] = {}
-    for row in csv.DictReader(io.StringIO(text), delimiter="\t"):
+    for row in csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE):
         if row.get("text", "").strip():
             key = tuple(row[k] for k in ("block_num", "par_num", "line_num"))
             groups.setdefault(key, []).append(row)
