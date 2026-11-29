@@ -35,9 +35,11 @@
 
 #include "../go_agentics_tool_bridge.h"
 #include "../go_plugins_dialog.h"
+#include "../go_project_setup.h"
 #include "../go_system_git_runner.h"
 
 #include "core/config/project_settings.h"
+#include "core/io/config_file.h"
 #include "core/io/dir_access.h"
 #include "core/io/file_access.h"
 #include "core/io/resource.h"
@@ -76,6 +78,41 @@ struct Fixture {
 		return GoAgenticsToolBridge().execute({ "read-test", p_name, p_args });
 	}
 };
+
+TEST_CASE("[GO.][ReadTools] New project without Git Suite never creates Git or enables reminders") {
+	Fixture fixture;
+	fixture.write("project.godot", "config_version=5\n[application]\nconfig/name=\"GO. Setup Test\"\n");
+	String warning;
+	REQUIRE(GoProjectSetup::apply(fixture.directory, false, true, warning));
+	Ref<ConfigFile> config;
+	config.instantiate();
+	REQUIRE(config->load(fixture.directory.path_join("project.godot")) == OK);
+	CHECK_FALSE(bool(config->get_value("go", "git_suite/enabled")));
+	CHECK_FALSE(bool(config->get_value("go", "git_suite/remind_on_open")));
+	CHECK_FALSE(bool(config->get_value("go", "git_suite/remind_on_close")));
+	CHECK_FALSE(bool(config->get_value("go", "git_suite/lfs/enabled")));
+	CHECK_FALSE(DirAccess::dir_exists_absolute(fixture.directory.path_join(".git")));
+	CHECK_FALSE(DirAccess::dir_exists_absolute(fixture.directory.path_join("addons")));
+}
+
+TEST_CASE("[GO.][ReadTools] New Git Suite project initializes main locally and preserves existing addons") {
+	Fixture fixture;
+	fixture.write("project.godot", "config_version=5\n[application]\nconfig/name=\"GO. Setup Test\"\n");
+	REQUIRE(DirAccess::make_dir_recursive_absolute(fixture.directory.path_join("addons/dialogic")) == OK);
+	fixture.write("addons/dialogic/keep.txt", "User content must survive setup\n");
+	String warning;
+	REQUIRE(GoProjectSetup::apply(fixture.directory, true, false, warning));
+	Ref<ConfigFile> config;
+	config.instantiate();
+	REQUIRE(config->load(fixture.directory.path_join("project.godot")) == OK);
+	CHECK(bool(config->get_value("go", "git_suite/enabled")));
+	CHECK(bool(config->get_value("go", "git_suite/remind_on_open")));
+	CHECK(bool(config->get_value("go", "git_suite/remind_on_close")));
+	CHECK_FALSE(bool(config->get_value("go", "git_suite/lfs/enabled")));
+	CHECK(FileAccess::get_file_as_string(fixture.directory.path_join("addons/dialogic/keep.txt")) == "User content must survive setup\n");
+	CHECK_FALSE(FileAccess::exists(fixture.directory.path_join("addons/dialogic/plugin.cfg")));
+	CHECK(FileAccess::get_file_as_string(fixture.directory.path_join(".git/HEAD")).strip_edges() == "ref: refs/heads/main");
+}
 
 TEST_CASE("[GO.][ReadTools] Offline plugin copy rejects missing trees and linked paths") {
 	Fixture fixture;
