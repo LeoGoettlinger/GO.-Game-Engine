@@ -148,6 +148,8 @@ jobs:
           icd.write_text(json.dumps(manifest))
           with open(os.environ['GITHUB_ENV'], 'a') as output:
               output.write('VK_DRIVER_FILES=' + str(icd) + '\n')
+              output.write('VK_ICD_FILENAMES=' + str(icd) + '\n')
+              output.write('VK_LOADER_DEBUG=error,warn,driver\n')
           path = Path('go-candidate-ui/provenance.json')
           report = json.loads(path.read_text())
           report['ci_renderer']['driver'] = 'lavapipe Vulkan'
