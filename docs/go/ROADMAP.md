@@ -21,6 +21,8 @@ release approval.
   and runtime-verified. Windows ZIP raw-name validation also passes. A stricter
   combined cold-start test **46245817273 also passed both platforms**, enabling
   all three core candidates before the very first import (no prepared UID cache).
+  **46246338528 also passed both platforms with all eight source addons copied**,
+  including inactive Dialogue Manager, and only the three core plugins enabled.
   New Git Suite projects now select those three pinned defaults from the manifest,
   with Dialogic autoload setup. Existing addon folders, explicit plugin selections
   and user-disabled plugins are preserved. Source-tree links are rejected. Native
