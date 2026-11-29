@@ -19,6 +19,11 @@ def main() -> int:
     parser.add_argument("--project", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--player", action="store_true", help="Capture the running project, not the editor")
+    parser.add_argument(
+        "--allow-live-synthetic-chat",
+        action="store_true",
+        help="Explicitly send one fixed synthetic chat through the native editor UI; no tools",
+    )
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.unlink(missing_ok=True)
@@ -103,6 +108,12 @@ def main() -> int:
             log.flush()
             if re.search(r"(?m)^(?:SCRIPT ERROR|ERROR):", log_path.read_text(encoding="utf-8", errors="replace")):
                 raise RuntimeError("Editor reported runtime errors before screenshot capture")
+            if args.allow_live_synthetic_chat:
+                if args.player or not wait_for_scene or len(window.stdout.splitlines()) != 1:
+                    raise RuntimeError("Live chat requires exactly one acceptance editor window")
+                from go_live_editor_interaction import exercise
+
+                exercise(args.project.resolve(), log_path, (x, y))
             subprocess.run(["scrot", str(args.output.resolve())], timeout=30, check=True)
             if not args.output.is_file() or args.output.stat().st_size < 1024:
                 raise RuntimeError("Missing or empty editor screenshot")

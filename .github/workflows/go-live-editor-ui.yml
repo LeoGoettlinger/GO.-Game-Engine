@@ -1,0 +1,147 @@
+# Explicit opt-in live synthetic-only check; never part of routine offline builds.
+# Exercise an already compiled editor; no templates or recompilation required.
+name: GO. Live Synthetic Editor Chat
+on:
+  push:
+    branches: [arena/a15e5657-go-game-engine]
+    paths: ['.github/workflows/go-live-editor-ui.yml', 'misc/scripts/go_live_editor_interaction.py']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Full build with uploaded editor candidates
+        default: '46281356380'
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/arena/a15e5657-go-game-engine'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-22.04
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify compiled candidate provenance
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id || '46281356380' }}
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          run_id = os.environ['RUN_ID']
+          if not re.fullmatch(r'[0-9]+', run_id):
+              raise SystemExit('Expected numeric run ID')
+          run = json.loads(subprocess.check_output(['gh', 'api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{run_id}']))
+          if (run['head_branch'] != 'arena/a15e5657-go-game-engine'
+                  or run['head_repository']['full_name'] != os.environ['GITHUB_REPOSITORY']
+                  or run['path'] != '.github/workflows/go-build.yml'
+                  or not re.fullmatch(r'[0-9a-f]{40}', run['head_sha'])):
+              raise SystemExit('Untrusted candidate source')
+          target = Path('go-candidate-ui')
+          target.mkdir()
+          report = {'source_run': run['id'], 'source_sha': run['head_sha'],
+                    'harness_sha': os.environ['GITHUB_SHA'], 'url': run['html_url'], 'platform': '${{ matrix.platform }}',
+                    'scope': 'Explicit single synthetic prompt via actual editor input events and native anonymous Kilo client. No project tools, no project file contents. Not live agent/commit approval acceptance.'}
+          (target / 'provenance.json').write_text(json.dumps(report, indent=2) + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('run_id=' + run_id + '\n')
+              output.write('sha=' + run['head_sha'] + '\n')
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          name: go-editor-candidate-${{ matrix.platform }}
+          path: .cache/ui-candidate
+      - name: Install X11 capture dependencies
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth xdotool scrot openbox x11-utils mesa-vulkan-drivers libgl1-mesa-dri libxkbcommon0
+      - name: Prepare Windows desktop capture
+        if: matrix.platform == 'windows'
+        run: |
+          python -m pip install Pillow==11.3.0 pywinauto==0.6.9
+          powershell -NoProfile -Command "Set-DisplayResolution -Width 1920 -Height 1080 -Force"
+      - name: Exercise editor tools and capture actual dock geometry
+        run: |
+          python - <<'PY'
+          import hashlib, json, sys, tempfile
+          from pathlib import Path
+          sys.path.insert(0, 'misc/scripts')
+          from go_export_smoke import prepare_project, run_step
+          from go_release_smoke import isolated_env
+          platform = '${{ matrix.platform }}'
+          binary = 'godot.linuxbsd.editor.x86_64' if platform == 'linux' else 'godot.windows.editor.x86_64.exe'
+          editor = (Path('.cache/ui-candidate') / binary).resolve()
+          editor.chmod(0o755)
+          logs = Path('go-candidate-ui').resolve()
+          report_path = logs / 'provenance.json'
+          report = json.loads(report_path.read_text())
+          report['editor_sha256'] = hashlib.sha256(editor.read_bytes()).hexdigest()
+          report_path.write_text(json.dumps(report, indent=2) + '\n')
+          with tempfile.TemporaryDirectory(prefix='go-candidate-ui-') as temporary:
+              root = Path(temporary)
+              project = root / 'project'
+              # Preset paths are unused: this gate deliberately never exports.
+              prepare_project(project, platform, editor, editor, True)
+              env = isolated_env(root / 'profile')
+              run_step('agent-creation', [str(editor), '--headless', '--editor', '--path', str(project), '--', '--go-agent-acceptance'], project, env, logs, 'GO_AGENT_SCENE_OK')
+              command = ['xvfb-run', '-a', '-s', '-screen 0 1920x1200x24',
+                         'bash', '-c', 'openbox >/tmp/go-openbox.log 2>&1 & wm=$!; sleep 1; "$@"; result=$?; kill "$wm"; exit "$result"', 'capture', sys.executable,
+                         str(Path('misc/scripts/go_ui_smoke.py').resolve()), '--editor', str(editor),
+                         '--project', str(project), '--output', str(logs / 'editor-ui.png')]
+              if platform == 'windows':
+                  command = [sys.executable, str(Path('misc/scripts/go_windows_ui_smoke.py').resolve()),
+                             '--editor', str(editor), '--project', str(project), '--output', str(logs / 'editor-ui.png')]
+              command.append('--allow-live-synthetic-chat')
+              run_step('editor-capture', command, project, env, logs, 'GO_EDITOR_UI_CAPTURED')
+          report['image_sha256'] = hashlib.sha256((logs / 'editor-ui.png').read_bytes()).hexdigest()
+          report_path.write_text(json.dumps(report, indent=2) + '\n')
+          PY
+      - name: Annotate failed capture diagnostics
+        if: failure()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for path in Path('go-candidate-ui').glob('*.log'):
+              text = path.read_text(errors='replace')[-9000:]
+              text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::error title={path.name}::{text}')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: go-live-editor-chat-${{ github.run_id }}
+          path: go-candidate-ui/
+          if-no-files-found: error
+      - name: Preserve successful capture on the active branch
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          target="docs/go/evidence/${SOURCE_SHA:0:8}-live-chat"
+          if [ "${{ matrix.platform }}" = "windows" ]; then target="${target}-windows"; fi
+          mkdir -p "$target"
+          cp go-candidate-ui/editor-ui.png go-candidate-ui/provenance.json "$target/"
+          cp go-candidate-ui/editor-ui.log "$target/editor-diagnostics.txt"
+          cp go-candidate-ui/editor-capture.log "$target/capture-diagnostics.txt"
+          git config user.name 'GO. validation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$target"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "docs(go): preserve source-verified early editor capture [skip ci]"
+          git pull --no-rebase --no-edit origin arena/a15e5657-go-game-engine
+          git push origin arena/a15e5657-go-game-engine

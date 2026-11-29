@@ -75,6 +75,28 @@ class CaptureTests(unittest.TestCase):
     def test_missing_scene_readiness_refuses_capture(self):
         self.exercise(False)
 
+    def test_live_chat_rejects_nonfixture_before_any_input(self):
+        import go_live_editor_interaction as live
+
+        with tempfile.TemporaryDirectory() as temporary, patch.object(live.subprocess, "run") as run:
+            root = Path(temporary)
+            with self.assertRaises(RuntimeError):
+                live.exercise(root, root / "editor.log", (0, 0))
+            run.assert_not_called()
+
+    def test_live_chat_rejects_changed_geometry_before_any_input(self):
+        import go_live_editor_interaction as live
+
+        with tempfile.TemporaryDirectory() as temporary, patch.object(live.subprocess, "run") as run:
+            root = Path(temporary)
+            (root / ".go_agent_acceptance").write_text("fixture")
+            (root / "project.godot").write_text('config/name="GO. Agent Acceptance"')
+            log = root / "editor.log"
+            log.write_text("GO_EDITOR_DOCK_BOUNDS: GO_ Code Agentics [P: (1.0, 2.0), S: (300.0, 400.0)]")
+            with self.assertRaises(RuntimeError):
+                live.exercise(root, log, (0, 0))
+            run.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
