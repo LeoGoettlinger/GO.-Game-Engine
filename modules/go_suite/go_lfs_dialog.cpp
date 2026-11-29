@@ -157,7 +157,7 @@ void GoLfsDialog::_notification(int p_what) {
 			_start_command(go::lfs_track_many(job_project, snapshot.suggested_lfs_patterns));
 		} else if (read_purpose == ReadPurpose::QUOTA) {
 			for (const auto &file : snapshot.lfs.largest) {
-				_append(go_suite::to_godot_string(file.path + " — " + go::human_size(file.size_bytes)));
+				_append(go_suite::to_godot_string(file.path + " - " + go::human_size(file.size_bytes)));
 			}
 			_append(go_suite::to_godot_string(go::quota_warning(snapshot.remote.host_kind, snapshot.lfs.total_bytes)));
 		}
@@ -174,7 +174,7 @@ void GoLfsDialog::_notification(int p_what) {
 				_append(go_suite::to_godot_string(error));
 			}
 		}
-		_append(success ? TTR("LFS operation finished. Refreshing status…") : TTR("LFS operation failed or timed out. Inspect status before retrying."));
+		_append(success ? TTR("LFS operation finished. Refreshing status...") : TTR("LFS operation failed or timed out. Inspect status before retrying."));
 		if (!applying_rules) {
 			_append(command_process.get_output());
 		}
@@ -205,7 +205,7 @@ void GoLfsDialog::_on_check_pressed() {
 		return;
 	}
 	_refresh_state();
-	_append(TTR("Checking Git LFS state asynchronously…"));
+	_append(TTR("Checking Git LFS state asynchronously..."));
 }
 
 void GoLfsDialog::_on_install_pressed() {
@@ -369,7 +369,7 @@ GoLfsDialog::GoLfsDialog(go_suite::GoGitController *p_controller) {
 	HBoxContainer *policy_buttons = memnew(HBoxContainer);
 	root->add_child(policy_buttons);
 	Button *add_folder = memnew(Button);
-	add_folder->set_text(TTR("Add folder…"));
+	add_folder->set_text(TTR("Add folder..."));
 	add_folder->connect("pressed", callable_mp(this, &GoLfsDialog::_on_add_folder));
 	policy_buttons->add_child(add_folder);
 	Button *remove_folder = memnew(Button);

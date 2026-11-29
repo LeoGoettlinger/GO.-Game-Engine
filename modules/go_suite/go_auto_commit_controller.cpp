@@ -69,23 +69,23 @@ namespace {
 String stage_text(go::AutoCommitStage p_stage) {
 	switch (p_stage) {
 		case go::AutoCommitStage::PREFLIGHT:
-			return TTR("Checking repository and Git LFS…");
+			return TTR("Checking repository and Git LFS...");
 		case go::AutoCommitStage::READ_CHANGES:
-			return TTR("Reading changes and diff…");
+			return TTR("Reading changes and diff...");
 		case go::AutoCommitStage::GENERATE_MESSAGE:
-			return TTR("Generating commit message with kilo-auto/free…");
+			return TTR("Generating commit message with kilo-auto/free...");
 		case go::AutoCommitStage::STAGE_FILES:
-			return TTR("Preparing Git LFS and staging files…");
+			return TTR("Preparing Git LFS and staging files...");
 		case go::AutoCommitStage::CREATE_COMMIT:
-			return TTR("Creating commit…");
+			return TTR("Creating commit...");
 		case go::AutoCommitStage::PUSH:
-			return TTR("Pushing to remote (including Git LFS objects)…");
+			return TTR("Pushing to remote (including Git LFS objects)...");
 		case go::AutoCommitStage::DONE:
 			return TTR("Finished.");
 		case go::AutoCommitStage::FAILED:
 			return TTR("Failed.");
 	}
-	return TTR("Working…");
+	return TTR("Working...");
 }
 
 std::string first_line(const std::string &p_text) {
@@ -196,12 +196,12 @@ void GoAutoCommitController::_build_ui() {
 	panel->add_child(root);
 
 	Label *title = memnew(Label);
-	title->set_text(TTR("Automatic Commit running…"));
+	title->set_text(TTR("Automatic Commit running..."));
 	title->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
 	root->add_child(title);
 
 	status_label = memnew(Label);
-	status_label->set_text(TTR("Starting…"));
+	status_label->set_text(TTR("Starting..."));
 	status_label->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
 	root->add_child(status_label);
 
@@ -413,14 +413,14 @@ void GoAutoCommitController::_advance() {
 		if (!hash.empty()) {
 			summary += " " + go_suite::to_godot_string(hash);
 		}
-		summary += " — " + go_suite::to_godot_string(first_line(commit_message));
+		summary += " - " + go_suite::to_godot_string(first_line(commit_message));
 		if (kilo_fallback) {
 			summary += " (" + TTR("Kilo was unavailable; fallback message used") + ")";
 		} else if (kilo_used) {
 			summary += " (" + TTR("Kilo kilo-auto/free message used") + ")";
 		}
 		if (!state.get_plan().will_push) {
-			summary += " " + TTR("No remote configured — not pushed.");
+			summary += " " + TTR("No remote configured - not pushed.");
 		}
 		_finish(true, summary);
 	}

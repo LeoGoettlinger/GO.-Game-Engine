@@ -290,7 +290,7 @@ void GoGitDock::refresh_status() {
 		_apply_snapshot(snapshot_job.get_result(), snapshot_job.get_result().error);
 		return;
 	}
-	state_label->set_text(TTR("Reading Git status asynchronously…"));
+	state_label->set_text(TTR("Reading Git status asynchronously..."));
 }
 
 void GoGitDock::_poll_snapshot() {
