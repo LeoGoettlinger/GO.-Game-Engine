@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "before": "4cd3d684c481427dc59bf75e0788e2ec755be71d",
+  "after": "6ee1c9074e65cf14aa8c20f53cb9a9cf207d8206",
+  "subject": "chore: reorder project settings and enable git suite",
+  "remote": "disposable local bare repository",
+  "scope": "actual confirmation, live non-fallback message, commit and push, subsequent native chat; lock-input screenshots require review; push rejection not covered"
+}
