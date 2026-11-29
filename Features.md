@@ -11,9 +11,11 @@ und einen automatisierten Commit-Ablauf zu erweitern. Alle Godot-Funktionen blei
 > Projektanlage mit Git Suite an/aus besteht `46292156802`, einschließlich
 > Kern-Plugins, Splash und erneutem Öffnen. Ein echter nativer Live-Chat besteht
 > `46291447730` mit festem synthetischem Prompt und ausgeschalteten Werkzeugen.
-> Live-Automatic-Commit samt UI-Sperre/Fehlerpfad und die
-> Live-Werkzeugabnahme bleiben offen. Die Docks sind auf Linux (1920×1200) und
-> Windows (1920×1080, `46297861562`) mit echten Screenshots geprüft.
+> Live-Automatic-Commit mit lokalem Push und Wiederherstellung nach abgelehntem
+> Push besteht `46298638054`. Live-Dateifreigaben bleiben offen. Die Docks sind auf Linux (1920×1200) und
+> Windows (1920×1080, `46297861562`) mit echten Screenshots geprüft. Eine dabei
+> gefundene Zeichenkodierungsstörung ist im Quelltext korrigiert (`47efc87c`);
+> der neue Vollbuild `46299303638` und dessen Paketabnahme sind noch offen.
 
 | Bereich | Implementiert | Nachweis / offene Abnahme |
 | --- | --- | --- |

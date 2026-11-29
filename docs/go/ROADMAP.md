@@ -41,14 +41,26 @@ still withheld for the remaining interaction gates listed here.
   privacy text are visible at 1920×1080. Evidence is preserved in
   `evidence/9569e269-editor-only-windows-46297861562/`. Software driver files are
   never added to release archives. This does not prove every GPU or resolution.
-- Remaining end-to-end gates: live approved agent tool edits, Automatic Commit
-  using a live free-model message against a local bare remote, actual background
-  input rejection and UI recovery after push rejection, with Windows visual
-  review now passed. Native offline tests cover these transaction/approval safeguards, but
-  are not represented as the missing live UI interaction evidence.
-- Eight capture/live-fixture safety tests, five export-orchestration tests and the
-  relevant changed-file hooks pass locally. Engine sources were not changed for
-  the new artifact-based acceptance workflows. No tag/release has been published.
+- **Live Automatic Commit 46298638054 passed**, source 9569e269: actual Refresh,
+  confirmation and Return input, native Kilo-generated non-fallback subject,
+  commit and push to a disposable local bare repository. The overlay screenshots
+  were reviewed before/after Ctrl+N: the original scene remains and no new scene
+  tab appears. Subsequent native chat succeeds. A second automatic push is
+  deliberately rejected by the receiver; the local commit survives, the remote
+  remains unchanged, and the ordinary Push button then recovers without rewriting
+  history. Evidence: `evidence/9569e269-live-commit-46298638054/`. This is not an
+  exhaustive proof of blocking every possible OS input or external process.
+- Live agent file approval is being tested separately in the extended synthetic
+  workflow. The first attempt did not reach the approval dialog; it is not marked
+  passed. Native offline approval/UndoRedo/path/budget tests are distinct evidence.
+- Visual review found mojibake in source punctuation (ellipsis/dashes). Commit
+  **47efc87c** replaces these UI literals with encoding-safe ASCII punctuation;
+  all six changed C++ files pass clang-format. Full build **46299303638** is
+  running. All earlier binary evidence applies to 9569e269, not this new build.
+  Final source-matched package/UI validation remains required after that build.
+- Eight capture/live-fixture safety tests and five export-orchestration tests pass
+  locally. New workflow YAML and embedded Python compile successfully; Python
+  changed-file ruff checks pass. No tag/release has been published.
 
 ## Historical implementation checklist
 

@@ -284,7 +284,7 @@ bool GoGitLifecycle::request_close(const Callable &p_resume) {
 	pull_button->hide();
 	dialog->get_ok_button()->set_disabled(true);
 	dialog->get_cancel_button()->set_text(TTR("Cancel"));
-	dialog->set_text(TTR("Checking local Git status before closing…"));
+	dialog->set_text(TTR("Checking local Git status before closing..."));
 	dialog->popup_centered(Size2i(620, 250));
 	owns_job = true;
 	GoSuiteRegistry::set_git_job_busy(true);

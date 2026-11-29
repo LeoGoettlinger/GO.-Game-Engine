@@ -578,7 +578,7 @@ void GoAgenticsDock::_on_refresh_models_pressed() {
 		return;
 	}
 	if (model_status != nullptr) {
-		model_status->set_text(TTR("Model catalog: loading free models…"));
+		model_status->set_text(TTR("Model catalog: loading free models..."));
 	}
 	request_active = true;
 	_update_busy_state();
@@ -766,7 +766,7 @@ GoAgenticsDock::GoAgenticsDock() {
 	add_child(chat_display);
 
 	chat_input = memnew(TextEdit);
-	chat_input->set_placeholder(TTR("Ask about this project…"));
+	chat_input->set_placeholder(TTR("Ask about this project..."));
 	chat_input->set_line_wrapping_mode(TextEdit::LINE_WRAPPING_BOUNDARY);
 	chat_input->set_custom_minimum_size(Size2(0, 80) * EDSCALE);
 	chat_input->connect("gui_input", callable_mp(this, &GoAgenticsDock::_on_chat_input_gui_input));

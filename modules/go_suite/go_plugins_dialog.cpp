@@ -167,7 +167,7 @@ void GoPluginsDialog::refresh() {
 		if (native && installed) {
 			state = TTR("Native extension installed; see editor output");
 		}
-		int row = list->add_item(String(item.get("name", id)) + " — " + String(item.get("tag", "")) + " — " + state);
+		int row = list->add_item(String(item.get("name", id)) + " - " + String(item.get("tag", "")) + " - " + state);
 		list->set_item_metadata(row, i);
 	}
 	status->set_text(TTR("Offline catalog. Install never overwrites existing folders. Enabling executes third-party editor code; disabling keeps all files. No downloads or automatic updates."));
