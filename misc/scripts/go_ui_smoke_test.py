@@ -35,8 +35,8 @@ class CaptureTests(unittest.TestCase):
                 if command[0] == "scrot":
                     Path(command[1]).write_bytes(b"mock capture" * 200)
                 text = "99\n"
-                if "getwindowgeometry" in command:
-                    text = f"X=20\nY=20\nWIDTH={2000 if offscreen else 1560}\nHEIGHT=960\n"
+                if command[0] == "xwininfo":
+                    text = f"Absolute upper-left X: 20\nAbsolute upper-left Y: 20\nWidth: {2000 if offscreen else 1560}\nHeight: 960\n"
                 elif "getdisplaygeometry" in command:
                     text = "1920 1200\n"
                 return subprocess.CompletedProcess(command, 0, text, "")

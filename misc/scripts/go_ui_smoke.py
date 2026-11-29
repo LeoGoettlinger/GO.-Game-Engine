@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -34,6 +35,10 @@ def main() -> int:
                 "x11",
                 "--rendering-method",
                 "gl_compatibility",
+                "--rendering-driver",
+                "opengl3",
+                "--audio-driver",
+                "Dummy",
                 *([] if args.player else ["--resolution", "1560x960", "--position", "20,20", "res://player.tscn"]),
                 *(["--", "--go-ui-acceptance"] if wait_for_scene else []),
             ],
@@ -62,13 +67,25 @@ def main() -> int:
             time.sleep(3)
             for window_id in window.stdout.splitlines():
                 result = subprocess.run(
-                    ["xdotool", "getwindowgeometry", "--shell", window_id],
+                    ["xwininfo", "-id", window_id],
                     capture_output=True,
                     text=True,
                     timeout=15,
                     check=True,
                 )
-                geometry = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+                # xdotool's translated Y can double-count WM frame decoration.
+                # xwininfo reports absolute client coordinates directly.
+                geometry = {}
+                for key, label in (
+                    ("X", "Absolute upper-left X"),
+                    ("Y", "Absolute upper-left Y"),
+                    ("WIDTH", "Width"),
+                    ("HEIGHT", "Height"),
+                ):
+                    match = re.search(rf"{label}:\s*(-?\d+)", result.stdout)
+                    if match is None:
+                        raise RuntimeError("Missing native window geometry")
+                    geometry[key] = int(match[1])
                 display = subprocess.run(
                     ["xdotool", "getdisplaygeometry"],
                     capture_output=True,
