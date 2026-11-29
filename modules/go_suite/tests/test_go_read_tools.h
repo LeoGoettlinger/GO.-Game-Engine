@@ -114,6 +114,32 @@ TEST_CASE("[GO.][ReadTools] New Git Suite project initializes main locally and p
 	CHECK(FileAccess::get_file_as_string(fixture.directory.path_join(".git/HEAD")).strip_edges() == "ref: refs/heads/main");
 }
 
+TEST_CASE("[GO.][ReadTools] New Git Suite project enables only the cold-start verified core defaults") {
+	Fixture fixture;
+	fixture.write("project.godot", "config_version=5\n[application]\nconfig/name=\"GO. Core Defaults Test\"\n");
+	String warning;
+	REQUIRE(GoProjectSetup::apply(fixture.directory, true, false, warning));
+	Ref<ConfigFile> config;
+	config.instantiate();
+	REQUIRE(config->load(fixture.directory.path_join("project.godot")) == OK);
+	PackedStringArray enabled = config->get_value("editor_plugins", "enabled", PackedStringArray());
+	REQUIRE(enabled.size() == 3);
+	for (const String &addon : { String("dialogic"), String("phantom_camera"), String("godot_state_charts") }) {
+		CHECK(enabled.has("res://addons/" + addon + "/plugin.cfg"));
+		CHECK(FileAccess::exists(fixture.directory.path_join("addons").path_join(addon).path_join("plugin.cfg")));
+	}
+	CHECK(String(config->get_value("autoload", "Dialogic", String())) == "*res://addons/dialogic/Core/DialogicGameHandler.gd");
+	CHECK_FALSE(enabled.has("res://addons/dialogue_manager/plugin.cfg"));
+	CHECK(String(config->get_value("application", "boot_splash/image", String())) == "res://splash.png");
+	// Re-running setup cannot re-enable a plugin the user has disabled.
+	config->set_value("editor_plugins", "enabled", PackedStringArray());
+	REQUIRE(config->save(fixture.directory.path_join("project.godot")) == OK);
+	REQUIRE(GoProjectSetup::apply(fixture.directory, true, false, warning));
+	REQUIRE(config->load(fixture.directory.path_join("project.godot")) == OK);
+	enabled = config->get_value("editor_plugins", "enabled", PackedStringArray());
+	CHECK(enabled.is_empty());
+}
+
 TEST_CASE("[GO.][ReadTools] Offline plugin copy rejects missing trees and linked paths") {
 	Fixture fixture;
 	CHECK(GoPluginsDialog::is_safe_tree(fixture.directory));

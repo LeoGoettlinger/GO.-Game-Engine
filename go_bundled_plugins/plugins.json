@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "godot_target": "4.7.2-stable",
-  "notes": "Pinned upstream sources. Compatibility with a compiled 4.7.2 editor is not yet smoke-tested, therefore no plugin is default-enabled. GDExtension binaries are added by the release workflow, not committed here.",
+  "notes": "Pinned offline addons. Dialogic, Phantom Camera and State Charts passed combined cold-start acceptance on Windows/Linux (46245817273). New-project default wiring still requires native/UI acceptance. GDExtension binaries are supplied in release packages.",
   "plugins": [
     {
       "name": "Godot Git Plugin",
@@ -39,13 +39,13 @@
       "addon_path": "addons/dialogic",
       "license_file": "addons/dialogic/LICENSE",
       "type": "gdscript",
-      "default_enabled": false,
+      "default_enabled": true,
       "bundled": true,
       "category": "Dialogue",
       "mutually_exclusive_with": [
         "dialogue_manager"
       ],
-      "notes": "Pinned alpha source vendored offline; default disabled pending GO. editor startup acceptance. Mutually exclusive with Dialogue Manager.",
+      "notes": "Combined cold-start verified on Windows/Linux in 46245817273. Default for newly copied GO. Git Suite projects; project-creation integration acceptance pending.",
       "source_subdir": "addons/dialogic",
       "license_source": "LICENSE",
       "tarball_sha256": "e20dbd1786a54b202c589e3d318634a569a1e83931b648cbd629731acebbda7f"
@@ -85,10 +85,10 @@
       "addon_path": "addons/phantom_camera",
       "license_file": "addons/phantom_camera/LICENSE",
       "type": "gdscript",
-      "default_enabled": false,
+      "default_enabled": true,
       "bundled": true,
       "category": "Camera",
-      "notes": "Vendored GDScript addon; activation remains opt-in until editor smoke test.",
+      "notes": "Combined cold-start verified on Windows/Linux in 46245817273. Default for newly copied GO. Git Suite projects; project-creation integration acceptance pending.",
       "source_subdir": "addons/phantom_camera",
       "license_source": "addons/phantom_camera/LICENSE",
       "tarball_sha256": "a410435c47a5785fb466de151e8c3dd6e92a2f123196462693f4b51c0652f3eb"
@@ -149,10 +149,10 @@
       "addon_path": "addons/godot_state_charts",
       "license_file": "addons/godot_state_charts/LICENSE",
       "type": "gdscript",
-      "default_enabled": false,
+      "default_enabled": true,
       "bundled": true,
       "category": "State machines",
-      "notes": "Vendored GDScript addon; bundled GUT test dependency is deliberately excluded.",
+      "notes": "Combined cold-start verified on Windows/Linux in 46245817273. Default for newly copied GO. Git Suite projects; project-creation integration acceptance pending.",
       "source_subdir": "addons/godot_state_charts",
       "license_source": "addons/godot_state_charts/LICENSE",
       "tarball_sha256": "87219156c6babe2bb0c4e8e19b07df66dd3ff3d9a433376481cd4dd99c997b23"

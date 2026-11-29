@@ -74,9 +74,19 @@ def main() -> int:
             errors.append(f"{label}: 'latest' is not an allowed runtime pin")
         if not plugin["addon_path"].startswith("addons/"):
             errors.append(f"{label}: addon_path must stay under addons/")
-        if plugin["bundled"] and plugin["default_enabled"]:
-            # Until a compiled 4.7.2 editor smoke test exists, all vendored plugins stay opt-in.
-            errors.append(f"{label}: default_enabled=true is not yet proven in a compiled editor")
+        if plugin["default_enabled"]:
+            # Combined cold-start acceptance: Windows/Linux run 46245817273.
+            # Any upstream change requires renewed evidence, not a blanket bypass.
+            verified_defaults = {
+                "dialogic": "e301e1bb5e62e6de22c6b7748c4372d0570bb4a7",
+                "phantom_camera": "cb6e0966ac305202c47f1d1a81c105966e29da96",
+                "godot_state_charts": "76d226a3efac66a72aea825382b320c94808f409",
+            }
+            if not plugin["bundled"] or verified_defaults.get(label) != plugin["commit"]:
+                errors.append(f"{label}: default pin lacks combined compiled cold-start acceptance")
+            for other_id in plugin.get("mutually_exclusive_with", []):
+                if any(p.get("id") == other_id and p.get("default_enabled") for p in plugins):
+                    errors.append(f"{label}: conflicting default {other_id}")
 
         for other_id in plugin.get("mutually_exclusive_with", []):
             other = next((p for p in plugins if p.get("id") == other_id), None)

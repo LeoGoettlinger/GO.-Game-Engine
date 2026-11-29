@@ -19,8 +19,13 @@ release approval.
   import. Windows was profile-isolated, not network-blocked.
 - The original offline failure (Debug Draw 3D automatic update check) is fixed
   and runtime-verified. Windows ZIP raw-name validation also passes. A stricter
-  combined cold-start test now enables candidate plugins before the first import;
-  this remains a gate before changing project defaults.
+  combined cold-start test **46245817273 also passed both platforms**, enabling
+  all three core candidates before the very first import (no prepared UID cache).
+  New Git Suite projects now select those three pinned defaults from the manifest,
+  with Dialogic autoload setup. Existing addon folders, explicit plugin selections
+  and user-disabled plugins are preserved. Source-tree links are rejected. Native
+  setup tests cover these paths; compiled integration and project-dialog UI
+  acceptance are still pending.
 - Authentic captures are in `evidence/0213703f/`. The player image was reviewed:
   it shows the expected small gradient sprite in the running fixture window.
   Movement/export behavior is covered by runtime tests, not inferred from this

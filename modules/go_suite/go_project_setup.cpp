@@ -34,12 +34,14 @@
 #include "go_project_setup.h"
 
 #include "go_git_lfs.h"
+#include "go_plugins_dialog.h"
 #include "go_system_git.h"
 #include "go_system_git_runner.h"
 
 #include "core/io/config_file.h"
 #include "core/io/dir_access.h"
 #include "core/io/file_access.h"
+#include "core/io/json.h"
 #include "core/os/os.h"
 
 #include <string>
@@ -99,6 +101,7 @@ bool GoProjectSetup::apply(const String &p_project_path, bool p_git_suite, bool 
 			warnings += TTR("GO. could not create the project addons folder.") + "\n";
 		}
 		int copied = 0;
+		PackedStringArray copied_addons;
 		for (const std::string &directory : core_plugin_directories()) {
 			const String source = bundled_root.path_join(String::utf8(directory.c_str())).path_join("addons");
 			if (!DirAccess::dir_exists_absolute(source)) {
@@ -114,13 +117,47 @@ bool GoProjectSetup::apply(const String &p_project_path, bool p_git_suite, bool 
 				const String destination = addons_target.path_join(addon);
 				if (addon != "." && addon != ".." && access->current_is_dir() && !access->is_link(addon) &&
 						!DirAccess::dir_exists_absolute(destination) && !FileAccess::exists(destination)) {
-					if (access->copy_dir(source.path_join(addon), destination) == OK) {
+					if (GoPluginsDialog::is_safe_tree(source.path_join(addon)) && access->copy_dir(source.path_join(addon), destination) == OK) {
 						copied++;
+						copied_addons.push_back("addons/" + addon);
 					}
 				}
 				addon = access->get_next();
 			}
 			access->list_dir_end();
+		}
+		// Only enable freshly copied, manifest-selected defaults. Never activate
+		// a pre-existing addon or replace an existing project's plugin choices.
+		const String manifest_path = bundled_root.path_join("plugins.json");
+		if (FileAccess::exists(manifest_path) && !config->has_section_key("editor_plugins", "enabled")) {
+			Variant manifest_value = JSON::parse_string(FileAccess::get_file_as_string(manifest_path));
+			if (manifest_value.get_type() == Variant::DICTIONARY) {
+				Dictionary manifest = manifest_value;
+				Array plugins = manifest.get("plugins", Array());
+				PackedStringArray enabled;
+				for (int i = 0; i < plugins.size(); ++i) {
+					if (plugins[i].get_type() != Variant::DICTIONARY) {
+						continue;
+					}
+					Dictionary plugin = plugins[i];
+					String addon_path = plugin.get("addon_path", String());
+					if (!bool(plugin.get("default_enabled", false)) || !copied_addons.has(addon_path) ||
+							!FileAccess::exists(p_project_path.path_join(addon_path).path_join("plugin.cfg"))) {
+						continue;
+					}
+					if (addon_path == "addons/dialogic") {
+						// Dialogic scripts reference this singleton during first import.
+						if (config->has_section_key("autoload", "Dialogic") || DirAccess::dir_exists_absolute(p_project_path.path_join("addons/dialogue_manager")) && !copied_addons.has("addons/dialogue_manager")) {
+							continue;
+						}
+						config->set_value("autoload", "Dialogic", "*res://addons/dialogic/Core/DialogicGameHandler.gd");
+					}
+					enabled.push_back("res://" + addon_path + "/plugin.cfg");
+				}
+				if (!enabled.is_empty()) {
+					config->set_value("editor_plugins", "enabled", enabled);
+				}
+			}
 		}
 		config->set_value("go", "bundled_plugins/copied", copied > 0);
 		if (copied == 0) {

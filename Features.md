@@ -10,15 +10,16 @@ und einen automatisierten Commit-Ablauf zu erweitern. Alle Godot-Funktionen blei
 > Linux einschließlich Templates, nativen GO.-Tests, Player/Export und zwölf Plugins
 > grün. Auch die entpackten Pakete bestehen `46245460292`; Linux wurde dabei ohne
 > externe Netzwerkschnittstelle geprüft, Windows mit isoliertem Profil. Drei
-> Kern-Plugins laufen gemeinsam nach Import. Kaltstart und tatsächliche
-> Projektdefault-Aktivierung werden zusätzlich geprüft. Die Agentics-Breitenkorrektur
+> Kern-Plugins bestehen auch den gemeinsamen Kaltstart (`46245817273`). Ihre
+> Aktivierung bei neuen Git-Suite-Projekten ist jetzt verdrahtet; die neue
+> native Integration und der Projektdialog benötigen noch Laufzeitabnahme. Die Agentics-Breitenkorrektur
 > benötigt noch eine neue Aufnahme; Live-Editor-KI-Abnahme bleibt offen.
 
 | Bereich | Implementiert | Nachweis / offene Abnahme |
 | --- | --- | --- |
 | Agentenwerkzeuge | 37 Werkzeuge; native Calls und ausführbarer JSON-Fallback; 20-Aktionen-Limit; Freigaben | Native Tests grün; jüngste Layout-Regressionen erneut in CI; Live-Ablauf offen |
 | Plugin-Verwaltung | Offline-Katalog, geschütztes Kopieren, Aktivieren/Deaktivieren; native-only Installation | UI-Laufzeit- und visuelle Abnahme offen; native-only Bibliotheken werden nicht entladen |
-| Plugin-Paket | 8 GDScript-Addons einschließlich Dialogic; 4 gepinnte GDExtension-Releasepakete | Alle zwölf Plugins in entpackten Paketen geprüft (`46245460292`); Kern-Defaults noch nicht aktiviert |
+| Plugin-Paket | 8 GDScript-Addons einschließlich Dialogic; 4 gepinnte GDExtension-Releasepakete | Alle zwölf Plugins in entpackten Paketen geprüft (`46245460292`); Drei Kern-Defaults verdrahtet, native Projektanlage-Abnahme ausstehend |
 | Player/Export | Echter Editor-Werkzeugaufbau, Ressourcen, Script, Undo/Redo; Bewegungsprüfung; beide Exporttypen | Beide Plattformen bei `0213703f` erfolgreich; Spielaufnahme geprüft, Editoraufnahme noch nicht abgenommen |
 | Kilo live | Anonymer, free-only Live-Planungstest mit festem synthetischem Prompt | Live-Planungstest grün (`46045515518`); keine Projektdateien verschickt; kein Ersatz für einen Live-Editor-Agentenlauf |
 | Git / Automatic Commit | System-Git, LFS-Modi, asynchrone Aktionen, Lebenszyklusdialoge, Commit-Overlay | Status/LFS-Prozesse asynchron und abbrechbar; native Tests grün; neue Projektanlage-Tests in CI; Benutzer-/UI-Abnahme offen |
