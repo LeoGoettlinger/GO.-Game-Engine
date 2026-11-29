@@ -59,7 +59,7 @@ jobs:
           name: go-editor-candidate-linux
           path: .cache/ui-candidate
       - name: Install X11 capture dependencies
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth xdotool scrot libgl1-mesa-dri libxkbcommon0
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth xdotool scrot openbox libgl1-mesa-dri libxkbcommon0
       - name: Exercise editor tools and capture actual dock geometry
         run: |
           python - <<'PY'
@@ -82,7 +82,8 @@ jobs:
               prepare_project(project, 'linux', editor, editor, True)
               env = isolated_env(root / 'profile')
               run_step('agent-creation', [str(editor), '--headless', '--editor', '--path', str(project), '--', '--go-agent-acceptance'], project, env, logs, 'GO_AGENT_SCENE_OK')
-              command = ['xvfb-run', '-a', '-s', '-screen 0 1920x1200x24', sys.executable,
+              command = ['xvfb-run', '-a', '-s', '-screen 0 1920x1200x24',
+                         'bash', '-c', 'openbox >/tmp/go-openbox.log 2>&1 & wm=$!; sleep 1; "$@"; result=$?; kill "$wm"; exit "$result"', 'capture', sys.executable,
                          str(Path('misc/scripts/go_ui_smoke.py').resolve()), '--editor', str(editor),
                          '--project', str(project), '--output', str(logs / 'editor-ui.png')]
               run_step('editor-capture', command, project, env, logs, 'GO_EDITOR_UI_CAPTURED')
@@ -101,7 +102,9 @@ jobs:
         run: |
           target="docs/go/evidence/${SOURCE_SHA:0:8}-editor-only"
           mkdir -p "$target"
-          cp go-candidate-ui/editor-ui.png go-candidate-ui/editor-ui.log go-candidate-ui/editor-capture.log go-candidate-ui/provenance.json "$target/"
+          cp go-candidate-ui/editor-ui.png go-candidate-ui/provenance.json "$target/"
+          cp go-candidate-ui/editor-ui.log "$target/editor-diagnostics.txt"
+          cp go-candidate-ui/editor-capture.log "$target/capture-diagnostics.txt"
           git config user.name 'GO. validation'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$target"
