@@ -57,7 +57,7 @@ def click(words: set[str], evidence: Path) -> None:
     matches = []
     for rows in groups.values():
         normalized = {r["text"].lower().strip('“”".,[]|') for r in rows}
-        if words == {"refresh"} and "models" in normalized:
+        if words == {"refresh"} and not {"commit", "pull", "push"}.issubset(normalized):
             continue
         if words.issubset(normalized) and len(normalized) <= 7:
             matches.append([r for r in rows if r["text"].lower().strip('“”".,[]|') in words])
