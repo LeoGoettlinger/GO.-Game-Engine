@@ -3,11 +3,11 @@ name: GO. Candidate Editor UI
 on:
   push:
     branches: [arena/a15e5657-go-game-engine]
-    paths: ['.github/workflows/go-editor-candidate-ui.yml', 'misc/scripts/go_ui_smoke.py', 'misc/scripts/go_ui_smoke_test.py']
+    paths: ['.github/workflows/go-editor-candidate-ui.yml', 'misc/scripts/go_ui_smoke.py', 'misc/scripts/go_ui_smoke_test.py', 'misc/scripts/go_windows_ui_smoke.py']
   workflow_dispatch:
     inputs:
       run_id:
-        description: Full build with an uploaded Linux editor candidate
+        description: Full build with uploaded editor candidates
         default: '46281356380'
         required: true
         type: string
@@ -17,7 +17,18 @@ permissions:
 jobs:
   capture:
     if: github.ref == 'refs/heads/arena/a15e5657-go-game-engine'
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-22.04
+          - platform: windows
+            runner: windows-2022
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -45,8 +56,8 @@ jobs:
           target = Path('go-candidate-ui')
           target.mkdir()
           report = {'source_run': run['id'], 'source_sha': run['head_sha'],
-                    'harness_sha': os.environ['GITHUB_SHA'], 'url': run['html_url'],
-                    'scope': 'Actual synthetic-fixture X11 capture of compiled editor; no templates, no live AI, not full release approval.'}
+                    'harness_sha': os.environ['GITHUB_SHA'], 'url': run['html_url'], 'platform': '${{ matrix.platform }}',
+                    'scope': 'Actual synthetic-fixture desktop capture of compiled editor; no templates, no live AI, not full release approval.'}
           (target / 'provenance.json').write_text(json.dumps(report, indent=2) + '\n')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('run_id=' + run_id + '\n')
@@ -56,10 +67,16 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: ${{ steps.source.outputs.run_id }}
-          name: go-editor-candidate-linux
+          name: go-editor-candidate-${{ matrix.platform }}
           path: .cache/ui-candidate
       - name: Install X11 capture dependencies
+        if: matrix.platform == 'linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth xdotool scrot openbox x11-utils mesa-vulkan-drivers libgl1-mesa-dri libxkbcommon0
+      - name: Prepare Windows desktop capture
+        if: matrix.platform == 'windows'
+        run: |
+          python -m pip install Pillow==11.3.0 pywinauto==0.6.9
+          powershell -NoProfile -Command "Set-DisplayResolution -Width 1920 -Height 1080 -Force"
       - name: Exercise editor tools and capture actual dock geometry
         run: |
           python - <<'PY'
@@ -68,7 +85,9 @@ jobs:
           sys.path.insert(0, 'misc/scripts')
           from go_export_smoke import prepare_project, run_step
           from go_release_smoke import isolated_env
-          editor = Path('.cache/ui-candidate/godot.linuxbsd.editor.x86_64').resolve()
+          platform = '${{ matrix.platform }}'
+          binary = 'godot.linuxbsd.editor.x86_64' if platform == 'linux' else 'godot.windows.editor.x86_64.exe'
+          editor = (Path('.cache/ui-candidate') / binary).resolve()
           editor.chmod(0o755)
           logs = Path('go-candidate-ui').resolve()
           report_path = logs / 'provenance.json'
@@ -79,13 +98,16 @@ jobs:
               root = Path(temporary)
               project = root / 'project'
               # Preset paths are unused: this gate deliberately never exports.
-              prepare_project(project, 'linux', editor, editor, True)
+              prepare_project(project, platform, editor, editor, True)
               env = isolated_env(root / 'profile')
               run_step('agent-creation', [str(editor), '--headless', '--editor', '--path', str(project), '--', '--go-agent-acceptance'], project, env, logs, 'GO_AGENT_SCENE_OK')
               command = ['xvfb-run', '-a', '-s', '-screen 0 1920x1200x24',
                          'bash', '-c', 'openbox >/tmp/go-openbox.log 2>&1 & wm=$!; sleep 1; "$@"; result=$?; kill "$wm"; exit "$result"', 'capture', sys.executable,
                          str(Path('misc/scripts/go_ui_smoke.py').resolve()), '--editor', str(editor),
                          '--project', str(project), '--output', str(logs / 'editor-ui.png')]
+              if platform == 'windows':
+                  command = [sys.executable, str(Path('misc/scripts/go_windows_ui_smoke.py').resolve()),
+                             '--editor', str(editor), '--project', str(project), '--output', str(logs / 'editor-ui.png')]
               run_step('editor-capture', command, project, env, logs, 'GO_EDITOR_UI_CAPTURED')
           report['image_sha256'] = hashlib.sha256((logs / 'editor-ui.png').read_bytes()).hexdigest()
           report_path.write_text(json.dumps(report, indent=2) + '\n')
@@ -103,7 +125,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: go-candidate-ui-${{ github.run_id }}
+          name: go-candidate-ui-${{ matrix.platform }}-${{ github.run_id }}
           path: go-candidate-ui/
           if-no-files-found: error
       - name: Preserve successful capture on the active branch
@@ -111,6 +133,7 @@ jobs:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
         run: |
           target="docs/go/evidence/${SOURCE_SHA:0:8}-editor-only"
+          if [ "${{ matrix.platform }}" = "windows" ]; then target="${target}-windows"; fi
           mkdir -p "$target"
           cp go-candidate-ui/editor-ui.png go-candidate-ui/provenance.json "$target/"
           cp go-candidate-ui/editor-ui.log "$target/editor-diagnostics.txt"
@@ -120,5 +143,5 @@ jobs:
           git add "$target"
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "docs(go): preserve source-verified early editor capture [skip ci]"
-          git pull --rebase origin arena/a15e5657-go-game-engine
+          git pull --no-rebase --no-edit origin arena/a15e5657-go-game-engine
           git push origin arena/a15e5657-go-game-engine
