@@ -19,6 +19,8 @@ on:
       - 'misc/scripts/go_release_smoke.py'
       - 'misc/scripts/go_release_smoke_test.py'
       - '.github/workflows/go-editor-candidate-ui.yml'
+      - 'misc/scripts/go_ui_smoke.py'
+      - 'misc/scripts/go_ui_smoke_test.py'
   pull_request:
     types: [opened, labeled, synchronize, reopened]
 
