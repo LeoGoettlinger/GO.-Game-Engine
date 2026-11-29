@@ -100,6 +100,9 @@ def main() -> int:
                     raise RuntimeError("Visible window extends beyond the capture display")
             if process.poll() is not None:
                 raise RuntimeError("Editor exited before screenshot capture")
+            log.flush()
+            if re.search(r"(?m)^(?:SCRIPT ERROR|ERROR):", log_path.read_text(encoding="utf-8", errors="replace")):
+                raise RuntimeError("Editor reported runtime errors before screenshot capture")
             subprocess.run(["scrot", str(args.output.resolve())], timeout=30, check=True)
             if not args.output.is_file() or args.output.stat().st_size < 1024:
                 raise RuntimeError("Missing or empty editor screenshot")
