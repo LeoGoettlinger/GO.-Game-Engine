@@ -72,7 +72,7 @@ class ReleaseTests(unittest.TestCase):
             package = root / "package"
             bundle = package / "go_bundled_plugins"
             entries = []
-            for name in smoke.CORE_CANDIDATES:
+            for name in (*smoke.CORE_CANDIDATES, "dialogue_manager"):
                 addon = bundle / name / "addons" / name
                 addon.mkdir(parents=True)
                 (addon / "plugin.cfg").write_text("[plugin]\n")
@@ -83,6 +83,7 @@ class ReleaseTests(unittest.TestCase):
             def run(name, command, project, env, logs):
                 configurations.append((project / "project.godot").read_text())
                 self.assertIn("--headless", command)
+                self.assertTrue((project / "addons/dialogue_manager/plugin.cfg").is_file())
                 self.assertTrue(Path(env["HOME"]).is_relative_to(root))
 
             with patch.object(smoke, "run_step", side_effect=run):

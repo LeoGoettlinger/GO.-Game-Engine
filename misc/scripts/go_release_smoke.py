@@ -119,10 +119,15 @@ def check_combined_core(package: Path, editor: Path, root: Path, logs: Path) -> 
     if {p["id"] for p in selected} != set(CORE_CANDIDATES):
         raise ValueError("Missing proposed core addon")
     enabled = []
-    for plugin in selected:
+    for plugin in manifest["plugins"]:
+        # Project creation copies all source addons, not only the active three.
+        # Keep the inactive dialogue alternative present during the cold scan.
+        if plugin.get("type", "gdscript") != "gdscript":
+            continue
         addon = plugin["addon_path"]
         shutil.copytree(package / "go_bundled_plugins" / plugin["id"] / addon, project / addon)
-        enabled.append(json.dumps(f"res://{addon}/plugin.cfg"))
+        if plugin["id"] in CORE_CANDIDATES:
+            enabled.append(json.dumps(f"res://{addon}/plugin.cfg"))
     base = (
         'config_version=5\n[application]\nconfig/name="GO. Combined Core Acceptance"\n'
         '[rendering]\nrenderer/rendering_method="gl_compatibility"\n'
