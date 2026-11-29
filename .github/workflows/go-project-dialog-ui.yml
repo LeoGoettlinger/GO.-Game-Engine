@@ -92,15 +92,18 @@ jobs:
           name: go-project-dialog-${{ github.run_id }}
           path: go-candidate-ui/
           if-no-files-found: error
-      - name: Preserve successful capture on the active branch
+      - name: Preserve dialog evidence with explicit outcome
+        if: always() && steps.source.outputs.sha != ''
         env:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
         run: |
           target="docs/go/evidence/${SOURCE_SHA:0:8}-project-dialog"
           if [ "${{ matrix.platform }}" = "windows" ]; then target="${target}-windows"; fi
           mkdir -p "$target"
-          cp go-candidate-ui/git-on-dialog.png go-candidate-ui/git-off-dialog.png go-candidate-ui/provenance.json go-candidate-ui/result.json "$target/"
-          cp go-candidate-ui/*project.godot.txt "$target/"
+          if [ ! -f go-candidate-ui/result.json ]; then target="${target}-failed-${{ github.run_id }}"; mkdir -p "$target"; fi
+          for file in go-candidate-ui/*.png go-candidate-ui/*.json go-candidate-ui/*project.godot.txt; do
+            if [ -f "$file" ]; then cp "$file" "$target/"; fi
+          done
           git config user.name 'GO. validation'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$target"

@@ -37,6 +37,7 @@ def click_text(image: Path, words: set[str], exact: bool = False) -> None:
         if (found == words) if exact else words.issubset(found):
             matches.append(rows)
     if len(matches) != 1:
+        print("OCR lines:", [[r["text"] for r in rows] for rows in groups.values()], flush=True)
         raise RuntimeError(f"Expected one visible control matching {sorted(words)}, found {len(matches)}")
     rows = matches[0]
     left = min(int(r["left"]) for r in rows)
