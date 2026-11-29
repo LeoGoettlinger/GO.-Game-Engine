@@ -140,6 +140,52 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
             raise RuntimeError("Normal Push control did not recover after rejected Automatic Commit")
         time.sleep(0.2)
     time.sleep(3)
+    # Separate live agent approval: only a fixed synthetic script may be made.
+    # Project tools are enabled through the real switch; Auto-Approve stays off.
+    target = project / "live_approved.gd"
+    content = "extends Node\n# GO_LIVE_APPROVAL_OK\n"
+    prompt = 'Synthetic acceptance: use create_script exactly once with path res://live_approved.gd and content "extends Node\\n# GO_LIVE_APPROVAL_OK\\n". Do not read files or use other tools. Wait for approval; after the tool result reply GO_LIVE_APPROVAL_DONE.'
+
+    def input_event(*args: str) -> None:
+        subprocess.run(["xdotool", *args], check=True, timeout=15)
+
+    input_event("mousemove", "--sync", str(origin[0] + 1880), str(origin[1] + 332), "click", "1")
+    input_event("mousemove", "--sync", str(origin[0] + 1770), str(origin[1] + 881), "click", "1")
+    input_event("type", "--clearmodifiers", "--delay", "2", prompt)
+    input_event("key", "--clearmodifiers", "Return")
+    deadline = time.monotonic() + 100
+    while True:
+        if target.exists():
+            raise RuntimeError("Agent wrote a file before explicit approval")
+        window = subprocess.run(
+            ["xdotool", "search", "--onlyvisible", "--name", "^Code Agentics: Confirm Change$"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if window.returncode == 0 and len(window.stdout.splitlines()) == 1:
+            break
+        if time.monotonic() > deadline:
+            subprocess.run(["scrot", str(logs / "agent-failed.png")], check=True)
+            raise RuntimeError("Live agent did not reach the separate file approval")
+        time.sleep(0.2)
+    subprocess.run(["scrot", str(logs / "agent-approval.png")], check=True)
+    input_event("key", "--clearmodifiers", "Return")
+    deadline = time.monotonic() + 90
+    while True:
+        history = (project / ".godot/editor/go_chat_history.json").read_text()
+        entries = [entry for session in json.loads(history)["sessions"] for entry in session]
+        completed = any(
+            entry.get("role") == "Assistant" and "GO_LIVE_APPROVAL_DONE" in entry.get("text", "") for entry in entries
+        )
+        if target.exists() and completed and "Tool create_script" in history:
+            if target.read_text() != content:
+                raise RuntimeError("Approved file did not match requested synthetic content")
+            break
+        if time.monotonic() > deadline:
+            raise RuntimeError("Approved live tool loop did not finish")
+        time.sleep(0.2)
+    subprocess.run(["scrot", str(logs / "agent-complete.png")], check=True)
     (logs / "commit-result.json").write_text(
         json.dumps(
             {
@@ -148,6 +194,7 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
                 "after": after,
                 "subject": subject,
                 "rejected_commit_recovered": rejected_head,
+                "live_file_approval": "no write before approval; exact synthetic script after Apply; native tool result and assistant completion",
                 "remote": "disposable local bare repository",
                 "scope": "actual confirmation, live non-fallback message, commit and push, subsequent native chat; lock-input screenshots require review; rejected push preserves local history and normal Push control recovers",
             },
