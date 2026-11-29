@@ -112,7 +112,15 @@ jobs:
                   command = [sys.executable, str(Path('misc/scripts/go_windows_ui_smoke.py').resolve()),
                              '--editor', str(editor), '--project', str(project), '--output', str(logs / 'editor-ui.png')]
               command.append('--allow-live-synthetic-commit')
-              run_step('editor-capture', command, project, env, logs, 'GO_EDITOR_UI_CAPTURED')
+              import subprocess
+              # This gate includes several sequential real gateway requests and
+              # two delayed Git hooks, unlike the 180-second offline capture.
+              with (logs / 'editor-capture.log').open('w') as output:
+                  result = subprocess.run(command, cwd=project, env=env, stdout=output, stderr=subprocess.STDOUT, timeout=600)
+              text = (logs / 'editor-capture.log').read_text(errors='replace')
+              if result.returncode or 'ERROR:' in text or 'GO_EDITOR_UI_CAPTURED' not in text or 'GO_LIVE_COMMIT_OK' not in text:
+                  print(text[-12000:])
+                  raise SystemExit('Live acceptance failed; inspect preserved diagnostics')
           report['image_sha256'] = hashlib.sha256((logs / 'editor-ui.png').read_bytes()).hexdigest()
           report_path.write_text(json.dumps(report, indent=2) + '\n')
           PY
