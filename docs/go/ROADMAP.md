@@ -4,66 +4,48 @@ Legend: `[x]` implemented and locally verifiable, `[~]` implemented but not yet 
 compiled editor/CI, `[ ]` open. A user-facing feature comparison lives in
 [`Features.md`](../../Features.md).
 
-## Current completion checkpoint (native project setup passes; final UI/live gates open)
+## Current completion checkpoint (builds, packaged setup and live chat proven)
 
-This summary supersedes historical checkpoints below. There is still no full
-release approval.
+This summary supersedes historical checkpoints below. Full release approval is
+still withheld for the remaining interaction gates listed here.
 
-- Full **46246298374** at **ef919042** passed Windows/Linux editor and template
-  builds, native GO. suites (including new-project core defaults), player/debug+release
-  exports and all twelve plugin startup cases. The separate candidate run
-  **46246298324** timed out at its 90-minute artifact wait: the full build queue
-  delayed artifact upload until after that deadline. Its wait budget is now 300
-  minutes with a specific timeout annotation; source identity checks remain intact.
-  The subsequent independent **46281356448 passed all twelve plugins on both
-  platforms** for editor revision 9569e269. Both editors and native suites in
-  full build 46281356380 have passed; its template stages are still running.
-- **46281356417 passed unpacked release acceptance on both platforms**, using
-  the ef919042 ZIPs and templates on fresh runners with isolated profiles. Linux
-  additionally ran in a network namespace with no external interfaces. All twelve
-  plugins passed; Dialogic, Phantom Camera and State Charts passed together after
-  import. Windows was profile-isolated, not network-blocked.
-- The original offline failure (Debug Draw 3D automatic update check) is fixed
-  and runtime-verified. Windows ZIP raw-name validation also passes. A stricter
-  combined cold-start test **46245817273 also passed both platforms**, enabling
-  all three core candidates before the very first import (no prepared UID cache).
-  **46246338528 also passed both platforms with all eight source addons copied**,
-  including inactive Dialogue Manager, and only the three core plugins enabled.
-  New Git Suite projects now select those three pinned defaults from the manifest,
-  with Dialogic autoload setup. Existing addon folders, explicit plugin selections
-  and user-disabled plugins are preserved. Source-tree links are rejected. Native
-  setup tests cover these paths and passed in the compiled full build. Actual
-  project-dialog UI interaction remains unverified.
-- **1920×1200 Linux dock visual review passed** with real compiled editor
-  9569e269, preserved in `evidence/9569e269-editor-only/`. Candidate UI run
-  **46286250079** passes native dock bounds, absolute client bounds and rejection
-  of runtime-error logs. The full menus, both docks, model picker, switches,
-  history controls and privacy notice are visible. This does not prove every
-  resolution, Windows layout, project-dialog interactions or live AI behavior.
-- Earlier captures were invalidated by the harness forcing X11 window dimensions
-  after native readiness, without a window manager. The replacement uses Openbox,
-  respects native geometry and rejects off-screen windows. Software Vulkan support
-  removes the CI renderer-probe errors; only an unsupported V-Sync warning remains.
-  Four capture-harness regressions and five export-orchestration tests pass locally.
-  Future full-build captures use the same managed desktop; existing running builds
-  still use their original workflow snapshot. No engine recompilation was needed
-  for these harness-only corrections.
-- The player image was reviewed: it shows the expected gradient sprite. Runtime
-  movement/export results, not that still image, establish player behavior.
-- The a6611043 build failed because its new test lacked the OptionButton header.
-  d385f254 fixes that. All 33 module/adapter files and eight native test headers
-  pass local production/test syntax checks. The latest dock changes require a
-  new full build. Native project-setup tests exercise Git opt-out,
-  disabled reminders, main-branch initialization and existing-addon preservation.
-- Quick check **46246692492** failed an obsolete test requiring every plugin to
-  be opt-in. It now checks exactly the three cold-start-verified commit pins,
-  source bundling and mutually exclusive defaults. Four local manifest unit
-  tests and changed-file hooks pass; renewed **46281391966 Quick Checks passed**
-  in full, including GDScript parsing and real Git/LFS local transport.
-- Real new-project UI activation and live approved Kilo editor interaction
-  remain open. Synthetic anonymous free planning **46045515518** is not equivalent.
-- Earlier push cancellations came from `go-ci-maintenance.yml`; cleanup is now
-  manual-only. Quick checks retain their separate latest-run concurrency policy.
+- Full **46281356380**, source **9569e269**, is successful on Windows and Linux:
+  editors, debug/release templates, all native GO. suites, player/export checks,
+  and all twelve plugin startup cases. Independent **46281356448** is also green.
+- **46291191377** verifies those newest unpacked ZIPs and templates on both OSes,
+  including all twelve plugins and cold startup with eight source addons present
+  and three core defaults active. Linux has no external network interface;
+  Windows uses an isolated profile, not an OS-enforced network block.
+- **46292156802 passes actual Linux Project Manager interaction**, using packaged
+  binaries. Real key/mouse input creates projects with Git Suite on and off.
+  Assertions verify settings, reminders, main-branch Git initialization, LFS
+  attributes, copied/active core addons, splash, and no repository/addons after
+  opt-out. Both projects cold-import and reopen successfully. Screenshots and
+  resulting configurations are in `evidence/9569e269-project-dialog/`.
+- **46291447730 passes live chat in the native editor**, not merely an HTTP probe.
+  Actual input events send a fixed synthetic prompt through the Kilo client;
+  persisted history and the screenshot confirm the assistant's expected reply.
+  Project tools stay disabled and no project file contents are sent. Evidence:
+  `evidence/9569e269-live-chat/`. This proves live chat, NOT live approved tool
+  edits or AI-generated Automatic Commit/push with blocked background input.
+- Linux dock visual review at **1920×1200** passed in **46286250079**. The complete
+  menus, model picker, switches, history and privacy notice are visible. Native
+  dock bounds, absolute client bounds and runtime-error rejection are enforced.
+  Use `evidence/9569e269-editor-only/`, not the older full-build capture, whose
+  workflow snapshot still forcibly resized X11 windows after readiness.
+- **Windows visual approval remains blocked.** Native OpenGL window creation on
+  the hosted runner failed, even with checksum-pinned CI-only Mesa OpenGL. Mesa
+  itself loads successfully. A separate pinned Vulkan-loader/lavapipe path is
+  now being tested; these test dependencies are not added to release archives.
+  A failed or blank desktop is never accepted as a screenshot pass.
+- Remaining end-to-end gates: live approved agent tool edits, Automatic Commit
+  using a live free-model message against a local bare remote, actual background
+  input rejection and UI recovery after push rejection, plus Windows visual
+  review. Native offline tests cover these transaction/approval safeguards, but
+  are not represented as the missing live UI interaction evidence.
+- Six capture/live-fixture safety tests, five export-orchestration tests and the
+  relevant changed-file hooks pass locally. Engine sources were not changed for
+  the new artifact-based acceptance workflows. No tag/release has been published.
 
 ## Historical implementation checklist
 
