@@ -21,6 +21,7 @@ on:
       - '.github/workflows/go-editor-candidate-ui.yml'
       - 'misc/scripts/go_ui_smoke.py'
       - 'misc/scripts/go_ui_smoke_test.py'
+      - 'misc/scripts/go_windows_ui_smoke.py'
   pull_request:
     types: [opened, labeled, synchronize, reopened]
 
