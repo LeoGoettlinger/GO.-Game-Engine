@@ -115,6 +115,45 @@ jobs:
           PY
           echo 'GALLIUM_DRIVER=llvmpipe' >> "$GITHUB_ENV"
           echo 'LIBGL_ALWAYS_SOFTWARE=1' >> "$GITHUB_ENV"
+      - name: Build pinned CI Vulkan loader for Windows software rendering
+        if: matrix.platform == 'windows'
+        run: |
+          python - <<'PY'
+          import json, os, shutil, subprocess
+          from pathlib import Path
+          root = Path('.cache').resolve()
+          pins = {'Vulkan-Headers': '409c16be502e39fe70dd6fe2d9ad4842ef2c9a53',
+                  'Vulkan-Loader': 'fb78607414e154c7a5c01b23177ba719c8a44909'}
+          for repo, sha in pins.items():
+              target = root / repo
+              subprocess.run(['git', 'clone', '--depth', '1', '--branch', 'v1.4.313', f'https://github.com/KhronosGroup/{repo}.git', str(target)], check=True)
+              if subprocess.check_output(['git', '-C', str(target), 'rev-parse', 'HEAD'], text=True).strip() != sha:
+                  raise SystemExit('Vulkan source pin mismatch')
+          install = root / 'vulkan-headers-install'
+          headers = root / 'Vulkan-Headers'
+          subprocess.run(['cmake', '-S', str(headers), '-B', str(headers / 'build'), '-A', 'x64', '-DCMAKE_INSTALL_PREFIX=' + str(install)], check=True)
+          subprocess.run(['cmake', '--install', str(headers / 'build'), '--config', 'Release'], check=True)
+          loader = root / 'Vulkan-Loader'
+          subprocess.run(['cmake', '-S', str(loader), '-B', str(loader / 'build'), '-A', 'x64', '-DCMAKE_PREFIX_PATH=' + str(install), '-DBUILD_TESTS=OFF', '-DBUILD_WERROR=OFF'], check=True)
+          subprocess.run(['cmake', '--build', str(loader / 'build'), '--config', 'Release', '--parallel', '2'], check=True)
+          libraries = list((loader / 'build').rglob('vulkan-1.dll'))
+          manifests = list((root / 'mesa').rglob('lvp_icd.x86_64.json'))
+          if len(libraries) != 1 or len(manifests) != 1:
+              raise SystemExit('Ambiguous Vulkan runtime or software-driver manifest')
+          target = root / 'ui-candidate'
+          shutil.copy2(libraries[0], target / 'vulkan-1.dll')
+          manifest = json.loads(manifests[0].read_text())
+          manifest['ICD']['library_path'] = str(target / 'vulkan_lvp.dll')
+          icd = target / 'go-ci-lavapipe.json'
+          icd.write_text(json.dumps(manifest))
+          with open(os.environ['GITHUB_ENV'], 'a') as output:
+              output.write('VK_DRIVER_FILES=' + str(icd) + '\n')
+          path = Path('go-candidate-ui/provenance.json')
+          report = json.loads(path.read_text())
+          report['ci_renderer']['driver'] = 'lavapipe Vulkan'
+          report['ci_renderer']['loader_source_pins'] = pins
+          path.write_text(json.dumps(report, indent=2) + '\n')
+          PY
       - name: Exercise editor tools and capture actual dock geometry
         run: |
           python - <<'PY'
@@ -173,6 +212,7 @@ jobs:
         run: |
           target="docs/go/evidence/${SOURCE_SHA:0:8}-editor-only"
           if [ "${{ matrix.platform }}" = "windows" ]; then target="${target}-windows"; fi
+          target="${target}-${{ github.run_id }}"
           mkdir -p "$target"
           if [ ! -f go-candidate-ui/editor-ui.png ]; then target="${target}-failed-${{ github.run_id }}"; mkdir -p "$target"; fi
           for file in go-candidate-ui/editor-ui.png go-candidate-ui/failed-desktop.png go-candidate-ui/provenance.json; do
