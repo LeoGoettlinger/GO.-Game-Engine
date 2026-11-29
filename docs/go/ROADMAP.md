@@ -15,6 +15,9 @@ release approval.
   **46246298324** timed out at its 90-minute artifact wait: the full build queue
   delayed artifact upload until after that deadline. Its wait budget is now 300
   minutes with a specific timeout annotation; source identity checks remain intact.
+  The subsequent independent **46281356448 passed all twelve plugins on both
+  platforms** for editor revision 9569e269. Both editors and native suites in
+  full build 46281356380 have passed; its template stages are still running.
 - **46281356417 passed unpacked release acceptance on both platforms**, using
   the ef919042 ZIPs and templates on fresh runners with isolated profiles. Linux
   additionally ran in a network namespace with no external interfaces. All twelve
@@ -31,13 +34,22 @@ release approval.
   and user-disabled plugins are preserved. Source-tree links are rejected. Native
   setup tests cover these paths and passed in the compiled full build. Actual
   project-dialog UI interaction remains unverified.
-- Authentic captures are now in `evidence/ef919042/`. The player image was reviewed:
-  it shows the expected small gradient sprite in the running fixture window.
-  Movement/export behavior is covered by runtime tests, not inferred from this
-  still image. The new editor capture still clips Agentics. Further minimum-width
-  reduction, wrapped chat input and a shorter tool label are implemented. The
-  capture hook now rejects dock/content overflow instead of declaring it ready;
-  compiled geometry results and a fresh visual review remain pending.
+- **1920×1200 Linux dock visual review passed** with real compiled editor
+  9569e269, preserved in `evidence/9569e269-editor-only/`. Candidate UI run
+  **46286250079** passes native dock bounds, absolute client bounds and rejection
+  of runtime-error logs. The full menus, both docks, model picker, switches,
+  history controls and privacy notice are visible. This does not prove every
+  resolution, Windows layout, project-dialog interactions or live AI behavior.
+- Earlier captures were invalidated by the harness forcing X11 window dimensions
+  after native readiness, without a window manager. The replacement uses Openbox,
+  respects native geometry and rejects off-screen windows. Software Vulkan support
+  removes the CI renderer-probe errors; only an unsupported V-Sync warning remains.
+  Four capture-harness regressions and five export-orchestration tests pass locally.
+  Future full-build captures use the same managed desktop; existing running builds
+  still use their original workflow snapshot. No engine recompilation was needed
+  for these harness-only corrections.
+- The player image was reviewed: it shows the expected gradient sprite. Runtime
+  movement/export results, not that still image, establish player behavior.
 - The a6611043 build failed because its new test lacked the OptionButton header.
   d385f254 fixes that. All 33 module/adapter files and eight native test headers
   pass local production/test syntax checks. The latest dock changes require a
