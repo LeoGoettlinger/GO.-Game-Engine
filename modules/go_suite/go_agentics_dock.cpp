@@ -677,7 +677,7 @@ void GoAgenticsDock::_bind_methods() {
 GoAgenticsDock::GoAgenticsDock() {
 	_load_history();
 	history.new_session();
-	set_custom_minimum_size(Size2(320, 0) * EDSCALE);
+	set_custom_minimum_size(Size2(240, 0) * EDSCALE);
 	set_v_size_flags(Control::SIZE_EXPAND_FILL);
 
 	Label *title = memnew(Label);
@@ -701,6 +701,9 @@ GoAgenticsDock::GoAgenticsDock() {
 	top_row->add_child(model_label);
 
 	model_picker = memnew(OptionButton);
+	model_picker->set_fit_to_longest_item(false);
+	model_picker->set_clip_text(true);
+	model_picker->set_custom_minimum_size(Size2(140, 0) * EDSCALE);
 	model_picker->add_item(String::utf8(go::DEFAULT_FREE_MODEL));
 	model_picker->select(0);
 	model_picker->set_h_size_flags(Control::SIZE_EXPAND_FILL);
@@ -720,6 +723,7 @@ GoAgenticsDock::GoAgenticsDock() {
 	top_row->add_child(auto_approve);
 	scene_tools = memnew(CheckButton);
 	scene_tools->set_text(TTR("Project tools (experimental)"));
+	scene_tools->set_clip_text(true);
 	scene_tools->set_tooltip_text(TTR("Bounded project text reads/search, undoable scene edits and guarded text-file changes. File changes always require separate approval and use local backups, not scene Undo/Redo. Scene opening and project run/stop require separate execution approval. No arbitrary commands. Uses native tool calls when supported, otherwise the guarded JSON fallback."));
 	add_child(scene_tools);
 	approval = memnew(ConfirmationDialog);

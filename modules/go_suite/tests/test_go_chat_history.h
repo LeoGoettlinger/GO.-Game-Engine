@@ -93,6 +93,9 @@ struct GoChatHistoryDockTest {
 				CHECK_FALSE(label->get_text().contains(directory));
 			}
 		}
+		CHECK(dock->model_picker->get_clip_text());
+		CHECK_FALSE(dock->model_picker->is_fit_to_longest_item());
+		CHECK(dock->scene_tools->get_clip_text());
 		CHECK(flow_rows == 2);
 		CHECK(wrapped_labels >= 3);
 		CHECK(locked_workspace);
