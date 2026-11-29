@@ -66,6 +66,8 @@ class ExportSmokeTests(unittest.TestCase):
                         (cwd / filename).write_text("mock-created file", encoding="utf-8")
                 elif name in ("editor-ui", "player-ui"):
                     self.assertEqual(command[0], "xvfb-run")
+                    self.assertIn("-screen 0 1920x1200x24", command)
+                    self.assertTrue(any("openbox" in arg for arg in command))
                 elif name.startswith("export-"):
                     Path(command[-1]).write_bytes(b"fake exported binary")
 
