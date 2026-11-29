@@ -1,0 +1,19 @@
+GO. Game Engine v4.7.2.stable.custom_build.9569e269b (2026-11-29 15:58:15 UTC) - https://github.com/LeoGoettlinger/GO.-Game-Engine
+ERROR: Required Vulkan instance extension VK_KHR_surface not found.
+   at: RenderingContextDriverVulkan::_initialize_instance_extensions (drivers\vulkan\rendering_context_driver_vulkan.cpp:494)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: RenderingContextDriverVulkan::initialize (drivers\vulkan\rendering_context_driver_vulkan.cpp:915)
+WARNING: Your video card drivers seem not to support Direct3D 12 or Vulkan, switching to OpenGL 3.
+   at: DisplayServerWindows::DisplayServerWindows (platform\windows\display_server_windows.cpp:8136)
+ERROR: Failed to create native OpenGL window.
+   at: DisplayServerWindows::_create_gl_window (platform\windows\display_server_windows.cpp:7530)
+ERROR: Unexpected window message 0x1f received for window we cannot recognize in our collection; sequence error.
+   at: DisplayServerWindows::_handle_early_window_message (platform\windows\display_server_windows.cpp:5612)
+
+Traceback (most recent call last):
+  File "D:\a\GO.-Game-Engine\GO.-Game-Engine\misc\scripts\go_windows_ui_smoke.py", line 104, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\a\GO.-Game-Engine\GO.-Game-Engine\misc\scripts\go_windows_ui_smoke.py", line 57, in main
+    raise RuntimeError("Windows editor did not confirm scene and dock geometry")
+RuntimeError: Windows editor did not confirm scene and dock geometry
