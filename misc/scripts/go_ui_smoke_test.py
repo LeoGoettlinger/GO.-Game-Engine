@@ -84,6 +84,31 @@ class CaptureTests(unittest.TestCase):
                 live.exercise(root, root / "editor.log", (0, 0))
             run.assert_not_called()
 
+    def test_live_commit_rejects_nonfixture_before_any_input(self):
+        import go_live_commit_ui as live
+
+        with tempfile.TemporaryDirectory() as temporary, patch.object(live.subprocess, "run") as run:
+            root = Path(temporary)
+            with self.assertRaises(RuntimeError):
+                live.exercise(root, root / "editor.log", (0, 0))
+            with self.assertRaises(RuntimeError):
+                live.prepare(root)
+            run.assert_not_called()
+
+    def test_live_commit_refuses_external_remote(self):
+        import go_live_commit_ui as live
+
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            patch.object(live, "git", return_value="https://example.invalid/repo"),
+            patch.object(live, "click") as click,
+        ):
+            root = Path(temporary)
+            (root / ".go_agent_acceptance").write_text("fixture")
+            with self.assertRaises(RuntimeError):
+                live.exercise(root, root / "editor.log", (0, 0))
+            click.assert_not_called()
+
     def test_live_chat_rejects_changed_geometry_before_any_input(self):
         import go_live_editor_interaction as live
 
