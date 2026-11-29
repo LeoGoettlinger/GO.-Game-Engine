@@ -1,0 +1,12 @@
+GO. Game Engine v4.7.2.stable.custom_build.9569e269b (2026-11-29 15:58:15 UTC) - https://github.com/LeoGoettlinger/GO.-Game-Engine
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 23.2.1-1ubuntu3.1~22.04.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 15.0.7, 256 bits)
+
+ERROR: Required Vulkan instance extension VK_KHR_surface not found.
+   at: _initialize_instance_extensions (drivers/vulkan/rendering_context_driver_vulkan.cpp:494)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: initialize (drivers/vulkan/rendering_context_driver_vulkan.cpp:915)
+GO_EDITOR_DOCK_BOUNDS: GO_ Git Suite [P: (1395.0, 650.0), S: (320.0, 521.0)] viewport=[P: (0.0, 0.0), S: (1920.0, 1181.0)]
+GO_EDITOR_DOCK_BOUNDS: GO_ Code Agentics [P: (1730.0, 82.0), S: (180.0, 1089.0)] viewport=[P: (0.0, 0.0), S: (1920.0, 1181.0)]
+GO_EDITOR_UI_READY: player scene loaded, docks within viewport and 2D workspace settled
