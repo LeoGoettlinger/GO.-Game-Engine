@@ -8,13 +8,14 @@ und einen automatisierten Commit-Ablauf zu erweitern. Alle Godot-Funktionen blei
 
 > **Aktueller Status:** Vollbuild `46246298374` (`ef919042`) ist auf Windows und
 > Linux einschließlich Templates, nativen GO.-Tests, Player/Export und zwölf Plugins
-> grün. Auch die entpackten Pakete bestehen `46245460292`; Linux wurde dabei ohne
+> grün. Auch die entpackten Pakete bestehen `46281356417`; Linux wurde dabei ohne
 > externe Netzwerkschnittstelle geprüft, Windows mit isoliertem Profil. Drei
 > Kern-Plugins bestehen auch den gemeinsamen Kaltstart (`46245817273`). Ihre
 > Aktivierung bei neuen Git-Suite-Projekten besteht die nativen Tests. Der
 > Projektdialog und Live-Editor-KI-Ablauf bleiben offen. Die neue Editoraufnahme
 > zeigt noch Clipping; weitere Korrektur mit Geometrieprüfung ist erneut in CI.
-> Der veraltete Default-Plugin-Unit-Test ist korrigiert, Quick-CI-Bestätigung folgt.
+> Der veraltete Default-Plugin-Unit-Test ist korrigiert; Quick Checks
+> `46281391966` sind vollständig grün.
 
 | Bereich | Implementiert | Nachweis / offene Abnahme |
 | --- | --- | --- |

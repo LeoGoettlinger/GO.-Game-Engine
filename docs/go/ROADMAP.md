@@ -15,8 +15,8 @@ release approval.
   **46246298324** timed out at its 90-minute artifact wait: the full build queue
   delayed artifact upload until after that deadline. Its wait budget is now 300
   minutes with a specific timeout annotation; source identity checks remain intact.
-- **46245460292 passed unpacked release acceptance on both platforms**, using
-  those exact ZIPs and templates on fresh runners with isolated profiles. Linux
+- **46281356417 passed unpacked release acceptance on both platforms**, using
+  the ef919042 ZIPs and templates on fresh runners with isolated profiles. Linux
   additionally ran in a network namespace with no external interfaces. All twelve
   plugins passed; Dialogic, Phantom Camera and State Charts passed together after
   import. Windows was profile-isolated, not network-blocked.
@@ -46,7 +46,8 @@ release approval.
 - Quick check **46246692492** failed an obsolete test requiring every plugin to
   be opt-in. It now checks exactly the three cold-start-verified commit pins,
   source bundling and mutually exclusive defaults. Four local manifest unit
-  tests and changed-file hooks pass; renewed quick CI is pending.
+  tests and changed-file hooks pass; renewed **46281391966 Quick Checks passed**
+  in full, including GDScript parsing and real Git/LFS local transport.
 - Real new-project UI activation and live approved Kilo editor interaction
   remain open. Synthetic anonymous free planning **46045515518** is not equivalent.
 - Earlier push cancellations came from `go-ci-maintenance.yml`; cleanup is now
