@@ -26,6 +26,8 @@ on:
       - '.github/workflows/go-live-editor-ui.yml'
       - 'misc/scripts/go_project_dialog_ui.py'
       - '.github/workflows/go-project-dialog-ui.yml'
+      - 'misc/scripts/go_live_commit_ui.py'
+      - '.github/workflows/go-live-commit-ui.yml'
   pull_request:
     types: [opened, labeled, synchronize, reopened]
 
