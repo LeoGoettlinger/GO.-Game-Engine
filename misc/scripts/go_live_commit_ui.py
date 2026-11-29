@@ -56,9 +56,11 @@ def click(words: set[str], evidence: Path) -> None:
             groups.setdefault(key, []).append(row)
     matches = []
     for rows in groups.values():
-        normalized = {r["text"].lower().strip('“”".,') for r in rows}
-        if words.issubset(normalized) and len(normalized) <= 4:
-            matches.append([r for r in rows if r["text"].lower().strip('“”".,') in words])
+        normalized = {r["text"].lower().strip('“”".,[]|') for r in rows}
+        if words == {"refresh"} and "models" in normalized:
+            continue
+        if words.issubset(normalized) and len(normalized) <= 7:
+            matches.append([r for r in rows if r["text"].lower().strip('“”".,[]|') in words])
     if len(matches) != 1:
         raise RuntimeError(f"Ambiguous control {words}: {[[r['text'] for r in rows] for rows in groups.values()]}")
     rows = matches[0]
@@ -76,6 +78,8 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
         raise RuntimeError("Only the disposable local bare remote is permitted")
     before = git(project, "rev-parse", "HEAD")
     logs = log_path.parent
+    click({"refresh"}, logs / "commit-refresh.png")
+    time.sleep(3)
     click({"automatic", "commit"}, logs / "commit-before.png")
     click({"commit", "and", "push"}, logs / "commit-confirmation.png")
     marker = project / ".git/go-ui-pushing"
