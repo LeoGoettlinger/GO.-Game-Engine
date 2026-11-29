@@ -1,0 +1,10 @@
+{
+  "source_run": 46281356380,
+  "source_sha": "9569e269bad7eb41aa5fd93ed7c3c20860af01f8",
+  "harness_sha": "948531ba96d926eab6b22efae40768a45498877e",
+  "url": "https://github.com/LeoGoettlinger/GO.-Game-Engine/actions/runs/46281356380",
+  "platform": "linux",
+  "scope": "Explicit single synthetic prompt via actual editor input events and native anonymous Kilo client. No project tools, no project file contents. Not live agent/commit approval acceptance.",
+  "editor_sha256": "a3049281217323d183aae5bff65255b793c76030765642521e193242b4bf5ff7",
+  "image_sha256": "a252b211679c513bb27283a88907b904dd687ccf81d647adaee176426f35f756"
+}
