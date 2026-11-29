@@ -1,0 +1,101 @@
+# Exercise already-built release ZIPs on fresh runners; never rebuild the engine.
+name: GO. Unpacked Release Acceptance
+on:
+  push:
+    branches: [arena/a15e5657-go-game-engine]
+    paths:
+      - '.github/workflows/go-release-acceptance.yml'
+      - 'misc/scripts/go_release_smoke.py'
+      - 'misc/scripts/go_release_smoke_test.py'
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful full build with platform release artifacts
+        default: '46197815039'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unpacked:
+    if: github.ref == 'refs/heads/arena/a15e5657-go-game-engine'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-22.04
+          - platform: windows
+            runner: windows-2022
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify compiled source provenance
+        id: source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id || '46197815039' }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+          run_id = os.environ['RUN_ID']
+          if not re.fullmatch(r'[0-9]+', run_id):
+              raise SystemExit('Expected a numeric run ID')
+          run = json.loads(subprocess.check_output([
+              'gh', 'api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{run_id}'
+          ]))
+          if (run['status'] != 'completed' or run['conclusion'] != 'success'
+                  or run['path'] != '.github/workflows/go-build.yml'
+                  or run['head_branch'] != 'arena/a15e5657-go-game-engine'
+                  or run['head_repository']['full_name'] != os.environ['GITHUB_REPOSITORY']):
+              raise SystemExit('Release must come from a successful full build on this repository branch')
+          report = {
+              'source_run': run['id'], 'source_sha': run['head_sha'],
+              'harness_sha': os.environ['GITHUB_SHA'], 'source_url': run['html_url'],
+              'scope': 'Fresh runner and isolated profile; Linux has a disconnected network namespace. Not manual project-dialog acceptance.',
+          }
+          Path('go-release-validation').mkdir()
+          Path('go-release-validation/provenance.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write('run_id=' + run_id + '\n')
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          name: GO-${{ matrix.platform }}-x86_64
+          path: .cache/release-input
+      - name: Verify release harness safety tests
+        shell: bash
+        run: python misc/scripts/go_release_smoke_test.py
+      - name: Run packaged editor, plugins and exports without network access
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          # Only a network namespace is changed: downloaded files remain available.
+          # No downloader/package manager is used inside this disconnected test.
+          sudo unshare --net -- "$(command -v python)" misc/scripts/go_release_smoke.py \
+            --platform linux --artifacts .cache/release-input --output go-release-validation \
+            --require-offline-network
+      - name: Run packaged editor, plugins and exports in an isolated Windows profile
+        if: matrix.platform == 'windows'
+        shell: bash
+        run: |
+          python misc/scripts/go_release_smoke.py --platform windows \
+            --artifacts .cache/release-input --output go-release-validation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: go-unpacked-release-${{ matrix.platform }}-${{ github.run_id }}
+          path: go-release-validation/
+          if-no-files-found: error
