@@ -22,6 +22,8 @@ on:
       - 'misc/scripts/go_ui_smoke.py'
       - 'misc/scripts/go_ui_smoke_test.py'
       - 'misc/scripts/go_windows_ui_smoke.py'
+      - 'misc/scripts/go_live_editor_interaction.py'
+      - '.github/workflows/go-live-editor-ui.yml'
   pull_request:
     types: [opened, labeled, synchronize, reopened]
 
