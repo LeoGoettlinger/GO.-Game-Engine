@@ -1,0 +1,110 @@
+# Offline real Project Manager interactions using the checksum-verified release.
+# Exercise an already compiled editor; no templates or recompilation required.
+name: GO. New Project Dialog Acceptance
+on:
+  push:
+    branches: [arena/a15e5657-go-game-engine]
+    paths: ['.github/workflows/go-project-dialog-ui.yml', 'misc/scripts/go_project_dialog_ui.py']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Full build with uploaded editor candidates
+        default: '46281356380'
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/arena/a15e5657-go-game-engine'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-22.04
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify compiled candidate provenance
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id || '46281356380' }}
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          run_id = os.environ['RUN_ID']
+          if not re.fullmatch(r'[0-9]+', run_id):
+              raise SystemExit('Expected numeric run ID')
+          run = json.loads(subprocess.check_output(['gh', 'api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{run_id}']))
+          if (run['head_branch'] != 'arena/a15e5657-go-game-engine'
+                  or run['head_repository']['full_name'] != os.environ['GITHUB_REPOSITORY']
+                  or run['path'] != '.github/workflows/go-build.yml'
+                  or not re.fullmatch(r'[0-9a-f]{40}', run['head_sha'])):
+              raise SystemExit('Untrusted candidate source')
+          target = Path('go-candidate-ui')
+          target.mkdir()
+          report = {'source_run': run['id'], 'source_sha': run['head_sha'],
+                    'harness_sha': os.environ['GITHUB_SHA'], 'url': run['html_url'], 'platform': '${{ matrix.platform }}',
+                    'scope': 'Actual Linux new-project UI with Git Suite on/off, copied plugin defaults, splash and cold reopen. No AI requests.'}
+          (target / 'provenance.json').write_text(json.dumps(report, indent=2) + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('run_id=' + run_id + '\n')
+              output.write('sha=' + run['head_sha'] + '\n')
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          name: GO-linux-x86_64
+          path: .cache/project-release
+      - name: Install X11 capture dependencies
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth xdotool scrot openbox x11-utils mesa-vulkan-drivers libgl1-mesa-dri libxkbcommon0 tesseract-ocr git-lfs
+      - name: Create projects through the real Project Manager
+        run: |
+          xvfb-run -a -s '-screen 0 1920x1200x24' bash -c 'openbox >/tmp/go-openbox.log 2>&1 & wm=$!; sleep 1; "$@"; result=$?; kill "$wm"; exit "$result"' capture \
+            python misc/scripts/go_project_dialog_ui.py --artifacts .cache/project-release --output go-candidate-ui \
+            > go-candidate-ui/dialog-driver.log 2>&1
+      - name: Annotate failed capture diagnostics
+        if: failure()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for path in Path('go-candidate-ui').glob('*.log'):
+              text = path.read_text(errors='replace')[-9000:]
+              text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::error title={path.name}::{text}')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: go-project-dialog-${{ github.run_id }}
+          path: go-candidate-ui/
+          if-no-files-found: error
+      - name: Preserve successful capture on the active branch
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          target="docs/go/evidence/${SOURCE_SHA:0:8}-project-dialog"
+          if [ "${{ matrix.platform }}" = "windows" ]; then target="${target}-windows"; fi
+          mkdir -p "$target"
+          cp go-candidate-ui/git-on-dialog.png go-candidate-ui/git-off-dialog.png go-candidate-ui/provenance.json go-candidate-ui/result.json "$target/"
+          cp go-candidate-ui/*project.godot.txt "$target/"
+          git config user.name 'GO. validation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$target"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "docs(go): preserve source-verified early editor capture [skip ci]"
+          git pull --no-rebase --no-edit origin arena/a15e5657-go-game-engine
+          git push origin arena/a15e5657-go-game-engine
