@@ -50,11 +50,15 @@ def click(words: set[str], evidence: Path) -> None:
             ImageOps.invert(source.convert("L")).resize((source.width * 2, source.height * 2)).save(path)
         text = subprocess.check_output(["tesseract", str(path), "stdout", "--psm", "11", "tsv"], text=True, timeout=30)
     groups = {}
-    for row in csv.DictReader(io.StringIO(text), delimiter="\t"):
+    for row in csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE):
         if row.get("text", "").strip():
             key = tuple(row[k] for k in ("block_num", "par_num", "line_num"))
             groups.setdefault(key, []).append(row)
-    matches = [rows for rows in groups.values() if words == {r["text"].lower() for r in rows}]
+    matches = []
+    for rows in groups.values():
+        normalized = {r["text"].lower().strip('“”".,') for r in rows}
+        if words.issubset(normalized) and len(normalized) <= 4:
+            matches.append([r for r in rows if r["text"].lower().strip('“”".,') in words])
     if len(matches) != 1:
         raise RuntimeError(f"Ambiguous control {words}: {[[r['text'] for r in rows] for rows in groups.values()]}")
     rows = matches[0]
