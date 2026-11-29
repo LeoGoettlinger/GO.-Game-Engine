@@ -15,6 +15,9 @@ on:
       - 'Features.md'
       - '.github/workflows/go-plugin-candidate.yml'
       - '.github/workflows/go-publish-ui-evidence.yml'
+      - '.github/workflows/go-release-acceptance.yml'
+      - 'misc/scripts/go_release_smoke.py'
+      - 'misc/scripts/go_release_smoke_test.py'
   pull_request:
     types: [opened, labeled, synchronize, reopened]
 
