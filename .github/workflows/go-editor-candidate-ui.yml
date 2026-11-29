@@ -98,6 +98,21 @@ jobs:
           report['ci_renderer'] = {'url': url, 'sha256': expected, 'driver': 'llvmpipe', 'shipped_in_product': False}
           path.write_text(json.dumps(report, indent=2) + '\n')
           PY
+          python - <<'PY'
+          import ctypes, os
+          from pathlib import Path
+          directory = Path('.cache/ui-candidate').resolve()
+          report = []
+          with os.add_dll_directory(str(directory)):
+              try:
+                  library = ctypes.WinDLL(str(directory / 'opengl32.dll'))
+                  report.append('Pinned Mesa OpenGL library loaded successfully')
+              except OSError as error:
+                  report.append('Mesa load failed: ' + str(error))
+          report.extend(p.name for p in directory.glob('*.dll'))
+          Path('go-candidate-ui/mesa-loader.log').write_text('\n'.join(report), encoding='utf-8')
+          print('\n'.join(report))
+          PY
           echo 'GALLIUM_DRIVER=llvmpipe' >> "$GITHUB_ENV"
           echo 'LIBGL_ALWAYS_SOFTWARE=1' >> "$GITHUB_ENV"
       - name: Exercise editor tools and capture actual dock geometry
@@ -151,16 +166,21 @@ jobs:
           name: go-candidate-ui-${{ matrix.platform }}-${{ github.run_id }}
           path: go-candidate-ui/
           if-no-files-found: error
-      - name: Preserve successful capture on the active branch
+      - name: Preserve desktop evidence with explicit outcome
+        if: always() && steps.source.outputs.sha != ''
         env:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
         run: |
           target="docs/go/evidence/${SOURCE_SHA:0:8}-editor-only"
           if [ "${{ matrix.platform }}" = "windows" ]; then target="${target}-windows"; fi
           mkdir -p "$target"
-          cp go-candidate-ui/editor-ui.png go-candidate-ui/provenance.json "$target/"
-          cp go-candidate-ui/editor-ui.log "$target/editor-diagnostics.txt"
-          cp go-candidate-ui/editor-capture.log "$target/capture-diagnostics.txt"
+          if [ ! -f go-candidate-ui/editor-ui.png ]; then target="${target}-failed-${{ github.run_id }}"; mkdir -p "$target"; fi
+          for file in go-candidate-ui/editor-ui.png go-candidate-ui/failed-desktop.png go-candidate-ui/provenance.json; do
+            if [ -f "$file" ]; then cp "$file" "$target/"; fi
+          done
+          for file in go-candidate-ui/editor-ui.log go-candidate-ui/editor-capture.log go-candidate-ui/mesa-loader.log; do
+            if [ -f "$file" ]; then cp "$file" "$target/$(basename "$file" .log)-diagnostics.txt"; fi
+          done
           git config user.name 'GO. validation'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$target"
