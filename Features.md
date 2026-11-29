@@ -6,23 +6,24 @@
 sondern den Editor um zwei fest eingebaute Suites, ein eigenes Branding, ein Offline-Plugin-Paket
 und einen automatisierten Commit-Ablauf zu erweitern. Alle Godot-Funktionen bleiben erhalten.
 
-> **Aktueller Status:** Vollbuild `46234094136` (`0213703f`) ist auf Windows und
+> **Aktueller Status:** Vollbuild `46246298374` (`ef919042`) ist auf Windows und
 > Linux einschließlich Templates, nativen GO.-Tests, Player/Export und zwölf Plugins
 > grün. Auch die entpackten Pakete bestehen `46245460292`; Linux wurde dabei ohne
 > externe Netzwerkschnittstelle geprüft, Windows mit isoliertem Profil. Drei
 > Kern-Plugins bestehen auch den gemeinsamen Kaltstart (`46245817273`). Ihre
-> Aktivierung bei neuen Git-Suite-Projekten ist jetzt verdrahtet; die neue
-> native Integration und der Projektdialog benötigen noch Laufzeitabnahme. Die Agentics-Breitenkorrektur
-> benötigt noch eine neue Aufnahme; Live-Editor-KI-Abnahme bleibt offen.
+> Aktivierung bei neuen Git-Suite-Projekten besteht die nativen Tests. Der
+> Projektdialog und Live-Editor-KI-Ablauf bleiben offen. Die neue Editoraufnahme
+> zeigt noch Clipping; weitere Korrektur mit Geometrieprüfung ist erneut in CI.
+> Der veraltete Default-Plugin-Unit-Test ist korrigiert, Quick-CI-Bestätigung folgt.
 
 | Bereich | Implementiert | Nachweis / offene Abnahme |
 | --- | --- | --- |
 | Agentenwerkzeuge | 37 Werkzeuge; native Calls und ausführbarer JSON-Fallback; 20-Aktionen-Limit; Freigaben | Native Tests grün; jüngste Layout-Regressionen erneut in CI; Live-Ablauf offen |
 | Plugin-Verwaltung | Offline-Katalog, geschütztes Kopieren, Aktivieren/Deaktivieren; native-only Installation | UI-Laufzeit- und visuelle Abnahme offen; native-only Bibliotheken werden nicht entladen |
-| Plugin-Paket | 8 GDScript-Addons einschließlich Dialogic; 4 gepinnte GDExtension-Releasepakete | Alle zwölf Plugins in entpackten Paketen geprüft (`46245460292`); Drei Kern-Defaults verdrahtet, native Projektanlage-Abnahme ausstehend |
-| Player/Export | Echter Editor-Werkzeugaufbau, Ressourcen, Script, Undo/Redo; Bewegungsprüfung; beide Exporttypen | Beide Plattformen bei `0213703f` erfolgreich; Spielaufnahme geprüft, Editoraufnahme noch nicht abgenommen |
+| Plugin-Paket | 8 GDScript-Addons einschließlich Dialogic; 4 gepinnte GDExtension-Releasepakete | Alle zwölf Plugins in entpackten Paketen geprüft (`46245460292`); Drei Kern-Defaults verdrahtet, native Projektanlage-Abnahme grün; Dialog-UI offen |
+| Player/Export | Echter Editor-Werkzeugaufbau, Ressourcen, Script, Undo/Redo; Bewegungsprüfung; beide Exporttypen | Beide Plattformen bei `ef919042` erfolgreich; Spielaufnahme geprüft, Editoraufnahme noch nicht abgenommen |
 | Kilo live | Anonymer, free-only Live-Planungstest mit festem synthetischem Prompt | Live-Planungstest grün (`46045515518`); keine Projektdateien verschickt; kein Ersatz für einen Live-Editor-Agentenlauf |
-| Git / Automatic Commit | System-Git, LFS-Modi, asynchrone Aktionen, Lebenszyklusdialoge, Commit-Overlay | Status/LFS-Prozesse asynchron und abbrechbar; native Tests grün; neue Projektanlage-Tests in CI; Benutzer-/UI-Abnahme offen |
+| Git / Automatic Commit | System-Git, LFS-Modi, asynchrone Aktionen, Lebenszyklusdialoge, Commit-Overlay | Status/LFS-Prozesse asynchron und abbrechbar; native Tests grün; Projektanlage-Tests grün; Benutzer-/UI-Abnahme offen |
 
 Details und Grenzen stehen in [`docs/go/ROADMAP.md`](docs/go/ROADMAP.md).
 

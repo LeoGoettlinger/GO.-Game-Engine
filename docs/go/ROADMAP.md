@@ -4,14 +4,17 @@ Legend: `[x]` implemented and locally verifiable, `[~]` implemented but not yet 
 compiled editor/CI, `[ ]` open. A user-facing feature comparison lives in
 [`Features.md`](../../Features.md).
 
-## Current completion checkpoint (unpacked release passes; final UI/default gates open)
+## Current completion checkpoint (native project setup passes; final UI/live gates open)
 
 This summary supersedes historical checkpoints below. There is still no full
 release approval.
 
-- Full **46234094136** at **0213703f** passed Windows/Linux editor and template
-  builds, native GO. suites, player/debug+release exports and all twelve plugin
-  startup cases. Independent plugin run **46234094088** passed both platforms.
+- Full **46246298374** at **ef919042** passed Windows/Linux editor and template
+  builds, native GO. suites (including new-project core defaults), player/debug+release
+  exports and all twelve plugin startup cases. The separate candidate run
+  **46246298324** timed out at its 90-minute artifact wait: the full build queue
+  delayed artifact upload until after that deadline. Its wait budget is now 300
+  minutes with a specific timeout annotation; source identity checks remain intact.
 - **46245460292 passed unpacked release acceptance on both platforms**, using
   those exact ZIPs and templates on fresh runners with isolated profiles. Linux
   additionally ran in a network namespace with no external interfaces. All twelve
@@ -26,19 +29,25 @@ release approval.
   New Git Suite projects now select those three pinned defaults from the manifest,
   with Dialogic autoload setup. Existing addon folders, explicit plugin selections
   and user-disabled plugins are preserved. Source-tree links are rejected. Native
-  setup tests cover these paths; compiled integration and project-dialog UI
-  acceptance are still pending.
-- Authentic captures are in `evidence/0213703f/`. The player image was reviewed:
+  setup tests cover these paths and passed in the compiled full build. Actual
+  project-dialog UI interaction remains unverified.
+- Authentic captures are now in `evidence/ef919042/`. The player image was reviewed:
   it shows the expected small gradient sprite in the running fixture window.
   Movement/export behavior is covered by runtime tests, not inferred from this
-  still image. The editor capture still clips Agentics; both its inner content
-  and outer dock minimum width have now been reduced, pending new visual review.
+  still image. The new editor capture still clips Agentics. Further minimum-width
+  reduction, wrapped chat input and a shorter tool label are implemented. The
+  capture hook now rejects dock/content overflow instead of declaring it ready;
+  compiled geometry results and a fresh visual review remain pending.
 - The a6611043 build failed because its new test lacked the OptionButton header.
   d385f254 fixes that. All 33 module/adapter files and eight native test headers
-  pass local production/test syntax checks. Full new builds are running, not
-  yet counted as passing. New native project-setup tests exercise Git opt-out,
+  pass local production/test syntax checks. The latest dock changes require a
+  new full build. Native project-setup tests exercise Git opt-out,
   disabled reminders, main-branch initialization and existing-addon preservation.
-- Real new-project UI/default activation and live approved Kilo editor interaction
+- Quick check **46246692492** failed an obsolete test requiring every plugin to
+  be opt-in. It now checks exactly the three cold-start-verified commit pins,
+  source bundling and mutually exclusive defaults. Four local manifest unit
+  tests and changed-file hooks pass; renewed quick CI is pending.
+- Real new-project UI activation and live approved Kilo editor interaction
   remain open. Synthetic anonymous free planning **46045515518** is not equivalent.
 - Earlier push cancellations came from `go-ci-maintenance.yml`; cleanup is now
   manual-only. Quick checks retain their separate latest-run concurrency policy.
