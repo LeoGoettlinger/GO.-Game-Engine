@@ -1,9 +1,7 @@
-# Retire obsolete GO. validation runs on this development branch only.
+# Explicit maintainer cleanup only. Never cancel validation on an ordinary push.
 name: GO. Validation Queue Cleanup
 on:
   workflow_dispatch:
-  push:
-    branches: [arena/a15e5657-go-game-engine]
 permissions:
   actions: write
   contents: read

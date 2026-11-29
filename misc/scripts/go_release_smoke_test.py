@@ -45,6 +45,9 @@ class ReleaseTests(unittest.TestCase):
                 with zipfile.ZipFile(archive, "w") as output:
                     for name in names:
                         entry = zipfile.ZipInfo(name)
+                        # ZipInfo normalizes backslashes on Windows. Preserve
+                        # malicious raw member names for the extraction test.
+                        entry.filename = name
                         if name == "linked":
                             entry.external_attr = (stat.S_IFLNK | 0o777) << 16
                         output.writestr(entry, "fixture")

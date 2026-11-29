@@ -6,11 +6,13 @@
 sondern den Editor um zwei fest eingebaute Suites, ein eigenes Branding, ein Offline-Plugin-Paket
 und einen automatisierten Commit-Ablauf zu erweitern. Alle Godot-Funktionen bleiben erhalten.
 
-> **Aktueller Status (native Korrektur `e08edc78`):** Frühere Windows-/Linux-Editor-
-> und Template-Builds sind nachweislich grün (`b21eef10`, Actions `43511344381`).
-> Die neueren Funktionen sind noch nicht vollständig laufzeit- oder visuell abgenommen.
-> Die folgenden älteren Entwicklungsabschnitte sind ein Änderungsverlauf; bei
-> abweichenden Angaben gilt diese Übersicht und der aktuelle Abschnitt der ROADMAP.
+> **Aktueller Status:** Vollbuild `46197815039` (`4f044e5a`) ist auf Windows und
+> Linux einschließlich Templates, nativen GO.-Tests, Player/Export und allen zwölf
+> Plugins grün. Die entpackte Offline-Abnahme `46233797975` ist dagegen fehlgeschlagen:
+> Debug Draw 3D versucht standardmäßig eine Update-Abfrage; Windows scheitert zuvor
+> im ZIP-Prüfharness. Korrekturen sind implementiert, aber noch nicht bestätigt.
+> Agentics bleibt rechts teilweise abgeschnitten; kombinierte Projektdefaults und
+> Live-Editor-KI-Abnahme sind offen. Ältere Abschnitte dokumentieren den Verlauf.
 
 | Bereich | Implementiert | Nachweis / offene Abnahme |
 | --- | --- | --- |

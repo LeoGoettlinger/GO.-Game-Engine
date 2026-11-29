@@ -67,12 +67,14 @@ def extract_release(archive: Path, destination: Path) -> None:
             raise ValueError("Oversized release archive")
         seen = set()
         for entry in entries:
-            path = PurePosixPath(entry.filename)
+            # ZipInfo normalizes backslashes on Windows; validate the raw name
+            # as well, before any platform-dependent extraction semantics apply.
+            path = PurePosixPath(entry.orig_filename)
             if (
                 path.is_absolute()
                 or ".." in path.parts
                 or ":" in entry.filename
-                or "\\" in entry.filename
+                or "\\" in entry.orig_filename
                 or stat.S_ISLNK(entry.external_attr >> 16)
                 or not path.parts
                 or path.as_posix().casefold() in seen

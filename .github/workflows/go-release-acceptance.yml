@@ -77,7 +77,20 @@ jobs:
           path: .cache/release-input
       - name: Verify release harness safety tests
         shell: bash
-        run: python misc/scripts/go_release_smoke_test.py
+        run: |
+          python - <<'PY'
+          import subprocess
+          import sys
+          from pathlib import Path
+          result = subprocess.run([sys.executable, 'misc/scripts/go_release_smoke_test.py'], capture_output=True, text=True, errors='replace')
+          text = result.stdout + result.stderr
+          Path('go-release-validation/harness-tests.log').write_text(text, encoding='utf-8')
+          print(text)
+          if result.returncode:
+              message = text[-10000:].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print('::error title=Release harness safety tests::' + message)
+          raise SystemExit(result.returncode)
+          PY
       - name: Run packaged editor, plugins and exports without network access
         if: matrix.platform == 'linux'
         shell: bash

@@ -4,38 +4,33 @@ Legend: `[x]` implemented and locally verifiable, `[~]` implemented but not yet 
 compiled editor/CI, `[ ]` open. A user-facing feature comparison lives in
 [`Features.md`](../../Features.md).
 
-## Current completion checkpoint (native crash correction verified)
+## Current completion checkpoint (offline release gate remains blocked)
 
 This summary supersedes historical checkpoints below. There is still no full
 release approval.
 
-- Full **46185832872** at 2b239798 passed both editor/template builds, all native
-  GO. suites and actual-player/debug+release export checks. Only native plugin
-  startup failed. Real captures are in `evidence/2b239798/`; the editor image
-  still showed clipping/3D and was not approved.
-- Linker-assisted GDB run **46193846282** identified a shared null documentation
-  owner in the deferred extension-doc callback after editor cleanup. The minimal
-  upstream patch e08edc78 is registered in UPSTREAM_PATCHES.md.
-- **46195827038 confirms the previous native import crashes are gone on both
-  Windows and Linux.** All addons now reach import/startup, but Terrain3D's
-  activated shutdown leaks a detached EditorDock/icon resource and is rejected.
-  The other eleven independent plugin cases pass. Source inspection identified
-  the unfreed wrapper; a pinned, fail-closed release-source cleanup patch and
-  seven archive/patch regressions are implemented, awaiting runtime confirmation.
-- Full **46195827034** passed editor startup and all native GO. suites on both
-  platforms, including the late-doc callback and responsive-dock regressions.
-  At the last query its template stages were still running, not a release pass.
-- Dock rows now wrap, long workspace paths live in a read-only tooltip, and the
-  capture hook verifies the active 2D editor remains stable for two real seconds.
-  These changes still require a new visual capture review.
-- The eight source addons pass independent startup; four native libraries are
-  checksum-pinned. Defaults remain disabled pending combined/new-project checks.
-- Synthetic anonymous free Kilo planning was proven in **46045515518**, not a
-  live approved editor conversation. Full UI interaction evidence, combined
-  defaults and clean/offline release validation remain required.
-- Pushes have cancelled active runs even with concurrency cancellation disabled.
-  Keep the next acceptance chain uninterrupted; do not mistake queued/running
-  jobs or screenshots for a passing release.
+- Full **46197815039** at **4f044e5a** passed Windows/Linux editor and template
+  builds, native GO. suites, player/debug+release exports and all twelve plugin
+  startup cases. Independent plugin run **46197815073** also passed both OSes.
+  The deferred documentation callback and Terrain3D cleanup fixes are verified.
+- Authentic captures are in `evidence/4f044e5a/`. The editor is correctly in 2D
+  and Git rows wrap, but Agentics still clips at the right edge: visual approval
+  remains open. The latest player capture has not yet been reviewed.
+- Fresh unpacked release run **46233797975** failed: Windows stopped in the ZIP
+  safety harness; Linux's disconnected network namespace exposed Debug Draw 3D's
+  default automatic update request. No offline acceptance is claimed. Raw ZIP
+  names are now validated before Windows normalization and test logs persisted;
+  Windows confirmation of the precise original failure remains outstanding.
+- GO. now defaults Debug Draw 3D's update setting to false before native addon
+  initialization, preserving explicit project opt-in. This requires a new build
+  and offline release retest; the existing successful ZIPs are not retroactively fixed.
+- Eight source addons and four native addons pass independent startup. Proposed
+  combined defaults and real new-project UI acceptance remain open; defaults stay
+  disabled. Live approved Kilo editor interaction is also still unproven (the
+  synthetic anonymous free planning check **46045515518** is not equivalent).
+- The cause of earlier cancelled builds was `go-ci-maintenance.yml` canceling
+  older runs on every push. Cleanup is now manual-only, not an assumed platform
+  limitation. Queued/running builds do not count as acceptance.
 
 ## Historical implementation checklist
 

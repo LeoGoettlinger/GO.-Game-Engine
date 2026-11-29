@@ -39,12 +39,18 @@
 #include "go_remote_assistant.h"
 #include "go_suite_launcher_plugin.h"
 
+#include "core/config/project_settings.h"
 #include "core/object/class_db.h"
 #include "editor/plugins/editor_plugin.h"
 #endif // TOOLS_ENABLED
 
 void initialize_go_suite_module(ModuleInitializationLevel p_level) {
 #ifdef TOOLS_ENABLED
+	if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
+		// Before native addons initialize: GO. never checks addon updates by
+		// default. An existing project's explicit opt-in is left untouched.
+		GLOBAL_DEF("debug_draw_3d/settings/updates/check_for_updates", false);
+	}
 	if (p_level == MODULE_INITIALIZATION_LEVEL_EDITOR) {
 		// Register before construction: its constructor connects inherited signals.
 		GDREGISTER_INTERNAL_CLASS(GoRemoteAssistant);
