@@ -24,6 +24,11 @@ def main() -> int:
     args = parser.parse_args()
     if os.name != "nt":
         raise RuntimeError("Windows desktop capture requires Windows")
+    import ctypes
+    from ctypes import wintypes
+
+    # Use physical pixels consistently for Win32 geometry and Pillow capture.
+    ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
     from PIL import ImageGrab, ImageStat
     from pywinauto import Application
 
@@ -67,9 +72,16 @@ def main() -> int:
             if bounds.left < 0 or bounds.top < 0 or bounds.right > image.width or bounds.bottom > image.height:
                 # Maximized Windows frames can have invisible resize borders.
                 # Validate the actual client rectangle instead of those borders.
-                client = window.client_rect()
-                x, y = window.client_to_screen((0, 0))
-                if x < 0 or y < 0 or x + client.width() > image.width or y + client.height() > image.height:
+                client = wintypes.RECT()
+                point = wintypes.POINT(0, 0)
+                handle = wintypes.HWND(window.handle)
+                if not ctypes.windll.user32.GetClientRect(
+                    handle, ctypes.byref(client)
+                ) or not ctypes.windll.user32.ClientToScreen(handle, ctypes.byref(point)):
+                    raise RuntimeError("Native client geometry unavailable")
+                x, y = point.x, point.y
+                print(f"GO_WINDOWS_CLIENT: {x},{y},{client.right},{client.bottom}; desktop={image.size}", flush=True)
+                if x < 0 or y < 0 or x + client.right > image.width or y + client.bottom > image.height:
                     raise RuntimeError("Editor client extends outside the captured desktop")
             if max(ImageStat.Stat(image.convert("RGB")).stddev) < 5:
                 raise RuntimeError("Blank/locked desktop is not editor evidence")
