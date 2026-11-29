@@ -67,9 +67,19 @@ still withheld for the remaining interaction gates listed here.
   package, desktop and live approval validation must use **46299783736** once its
   candidates/packages exist; the artifact-only workflows still default to the
   older run until then. No new binary pass is claimed for these source fixes.
-- Eight capture/live-fixture safety tests and five export-orchestration tests pass
+- Twelve capture/live-fixture/approval safety tests and five export-orchestration tests pass
   locally. New workflow YAML and embedded Python compile successfully; Python
-  changed-file ruff checks pass. No tag/release has been published.
+  changed-file ruff checks pass. The four follow-up workflows also pass YAML and
+  embedded-Python syntax validation. Regression coverage explicitly refuses
+  clipped dialogs, duplicate windows and ambiguous Apply labels, and checks
+  native-origin coordinate conversion with raw (non-CSV-quoted) OCR TSV.
+- A session-local build watcher waits for **46299783736** to succeed, then verifies
+  repository, branch, exact source SHA and a clean, unchanged-engine worktree
+  before retargeting the four artifact-only workflows and pushing that checkpoint.
+  Build failure or unexpected edits stop the watcher; it does not approve a
+  release. As a sandbox process, it must be checked again if the session is
+  restored. The plugin acceptance run **46299783769** separately waits for this
+  exact source. No tag/release has been published.
 
 ## Historical implementation checklist
 
