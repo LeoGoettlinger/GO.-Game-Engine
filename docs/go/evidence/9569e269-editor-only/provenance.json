@@ -1,9 +1,9 @@
 {
   "source_run": 46281356380,
   "source_sha": "9569e269bad7eb41aa5fd93ed7c3c20860af01f8",
-  "harness_sha": "27b39ae78d47612126667860c2d58c0d8506fbb2",
+  "harness_sha": "0b8db20bd7b357b3f4dbd875b1a5b1303c26c596",
   "url": "https://github.com/LeoGoettlinger/GO.-Game-Engine/actions/runs/46281356380",
   "scope": "Actual synthetic-fixture X11 capture of compiled editor; no templates, no live AI, not full release approval.",
   "editor_sha256": "a3049281217323d183aae5bff65255b793c76030765642521e193242b4bf5ff7",
-  "image_sha256": "bdea6e4f3d1ccda4a14d0e1e955b4971dbb0fa174f90ee368d6a6ff9e47df8c6"
+  "image_sha256": "838f820cfcb7368161db76b18a1d03ca71d5604607891d9d793aeab7b8e90bbf"
 }
