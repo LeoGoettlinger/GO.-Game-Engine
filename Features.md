@@ -15,7 +15,8 @@ und einen automatisierten Commit-Ablauf zu erweitern. Alle Godot-Funktionen blei
 > Push besteht `46298638054`. Live-Dateifreigaben bleiben offen. Die Docks sind auf Linux (1920×1200) und
 > Windows (1920×1080, `46297861562`) mit echten Screenshots geprüft. Eine dabei
 > gefundene Zeichenkodierungsstörung ist im Quelltext korrigiert (`47efc87c`);
-> der neue Vollbuild `46299303638` und dessen Paketabnahme sind noch offen.
+> außerdem wurde ein übergroßer Agenten-Freigabedialog korrigiert (`c3d1863f`).
+> Der neueste Vollbuild `46299783736` und dessen Paket-/UI-Abnahme sind noch offen.
 
 | Bereich | Implementiert | Nachweis / offene Abnahme |
 | --- | --- | --- |
