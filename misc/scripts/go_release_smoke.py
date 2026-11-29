@@ -129,14 +129,15 @@ def check_combined_core(package: Path, editor: Path, root: Path, logs: Path) -> 
         '[autoload]\nDialogic="*res://addons/dialogic/Core/DialogicGameHandler.gd"\n'
     )
     config = project / "project.godot"
-    config.write_text(base, encoding="utf-8")
+    # Exercise a genuinely new project: defaults are enabled before the first
+    # scan, not just after a preparatory import has populated the UID cache.
+    configuration = base + "[editor_plugins]\nenabled=PackedStringArray(" + ", ".join(enabled) + ")\n"
+    config.write_text(configuration, encoding="utf-8")
     env = isolated_env(root / "combined-profile")
     run_step(
         "combined-core-import", [str(editor), "--headless", "--path", str(project), "--import"], project, env, logs
     )
-    config.write_text(
-        base + "[editor_plugins]\nenabled=PackedStringArray(" + ", ".join(enabled) + ")\n", encoding="utf-8"
-    )
+    config.write_text(configuration, encoding="utf-8")
     run_step(
         "combined-core-startup",
         [str(editor), "--headless", "--path", str(project), "--editor", "--quit-after", "120"],

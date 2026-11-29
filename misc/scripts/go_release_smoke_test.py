@@ -87,7 +87,8 @@ class ReleaseTests(unittest.TestCase):
 
             with patch.object(smoke, "run_step", side_effect=run):
                 smoke.check_combined_core(package, package / "editor", root, root)
-            self.assertNotIn("[editor_plugins]", configurations[0])
+            self.assertIn("[editor_plugins]", configurations[0])
+            self.assertEqual(configurations[0], configurations[1])
             self.assertIn("[editor_plugins]", configurations[1])
             self.assertIn('Dialogic="*res://addons/dialogic/Core/DialogicGameHandler.gd"', configurations[1])
             self.assertNotIn("dialogue_manager", configurations[1])
