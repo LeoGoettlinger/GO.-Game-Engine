@@ -8,24 +8,27 @@ workflow parses vendored `.gd` files with the official Godot 4.7.2-stable headle
 
 ## Current status
 
-All plugins are **opt-in** (`default_enabled=false`) because plugin startup has not yet been
-smoke-tested in a compiled GO. 4.7.2 editor. This is deliberate: a missing plugin test must
-not produce a broken new-project default.
+All twelve addons passed startup in the unpacked Windows/Linux packages
+(`46245460292`). Dialogic, Phantom Camera and State Charts additionally passed
+combined cold startup (`46245817273`). Their pinned manifest entries are now
+`default_enabled=true` for newly copied Git Suite projects; compiled project-setup
+integration and the actual project-dialog UI remain pending. All other addons
+stay opt-in. Historical checkpoints below do not override this summary.
 
 | Plugin | Pin | Type | Status |
 | --- | --- | --- | --- |
-| Godot Git Plugin | `v3.3.0` / `542d9e0…` | GDExtension | release-bundle pending |
-| Dialogic 2 | `2.0-alpha-20` / `e301e1b…` | GDScript | not vendored (alpha; needs editor smoke test) |
+| Godot Git Plugin | `v3.3.0` / `542d9e0…` | GDExtension | packaged, startup verified; opt-in |
+| Dialogic 2 | `2.0-alpha-20` / `e301e1b…` | GDScript | vendored; core default (alpha) |
 | Dialogue Manager | `v4.1.0` / `a719088…` | GDScript | **vendored**, opt-in |
-| Phantom Camera | `v0.11.0.3` / `cb6e096…` | GDScript | **vendored**, opt-in |
-| LimboAI | `v1.8.1` / `e45e60e…` | GDExtension | release-bundle pending |
+| Phantom Camera | `v0.11.0.3` / `cb6e096…` | GDScript | **vendored**, core default |
+| LimboAI | `v1.8.1` / `e45e60e…` | GDExtension | packaged, startup verified; opt-in |
 | Beehave | `v2.9.3` / `773a5f6…` | GDScript | **vendored**, opt-in |
-| Godot State Charts | `v0.22.5` / `76d226a…` | GDScript | **vendored**, opt-in |
-| Terrain3D | `v1.0.2-stable` / `0077405…` | GDExtension | release-bundle pending |
+| Godot State Charts | `v0.22.5` / `76d226a…` | GDScript | **vendored**, core default |
+| Terrain3D | `v1.0.2-stable` / `0077405…` | GDExtension | packaged, startup verified; opt-in |
 | ProtonScatter | `4.0` / `ca62441…` | GDScript | **vendored**, opt-in (demos excluded) |
 | GUT | `v9.6.1` / `c80954f…` | GDScript | **vendored**, opt-in |
 | Aseprite Wizard | `v9.8.0-4` / `dd7d4e2…` | GDScript | **vendored**, opt-in |
-| Debug Draw 3D | `1.7.3` / `c6d9112…` | GDExtension | optional release-bundle pending |
+| Debug Draw 3D | `1.7.3` / `c6d9112…` | GDExtension | optional packaged, startup verified; opt-in |
 
 All twelve upstream repositories were checked via the GitHub API. GitHub reports MIT for ten
 of them. GUT's license was manually verified from `addons/gut/LICENSE.md`, and Debug Draw 3D's
@@ -39,16 +42,18 @@ not ship Aseprite.
 
 ## Runtime lookup and copying
 
-The editor looks for `go_bundled_plugins/` next to the executable, then in the editor data
-directory, then in the source tree. Pure GDScript addons are copied to
-`res://addons/<plugin>/` at project creation. The `Bundled Plugins` button is currently disabled; its handler is a placeholder.
-Offline copy/activate/deactivate management for an already-open project is not
-implemented yet. Use Godot’s existing plugin controls for manually installed addons. GDExtension binaries still need a pinned build/download-and-checksum release
-pipeline; they are not currently included, compiled into the engine core, or
-committed as large blobs here.
+The editor locates the offline bundle beside the executable (or in the development
+source tree). New Git Suite projects copy the eight source addons into `res://addons/`;
+only newly copied, manifest-selected defaults are activated. Existing addon folders,
+explicit plugin selections and disabled plugins are preserved. Dialogic's autoload
+is configured before the first scan. Linked source trees are refused.
 
-The release package includes a generated `BUNDLED_PLUGINS_STATUS.txt` which labels the four
-GDExtension entries as pending. That status file is not proof of bundled binaries.
+The Git Suite's `Bundled Plugins` dialog supports offline installation and explicit
+activation/deactivation for existing projects. Conflicting dialogue addons cannot
+be enabled together through it. Native-only addons are installed but not unloaded
+in-process; restart the editor when required. Native libraries are checksum-verified
+upstream release bundles, not compiled into the engine or committed as large blobs.
+The packaged status/license manifests describe the shipped files.
 
 ## Maintainer commands
 
@@ -67,7 +72,7 @@ after a headless `--import` warm-up. The CI run uncovered one upstream ProtonSca
 function that Godot 4.7.2 rejects; the minimal compatibility fix is recorded in
 [`go_bundled_plugins/PATCHES.md`](../go_bundled_plugins/PATCHES.md).
 
-### Offline plugin management implementation checkpoint
+### Historical offline plugin management implementation checkpoint
 
 The earlier disabled-plugin-manager blocker is now replaced by an offline catalog
 in the Git Suite. Install copies to a staging folder, refuses existing addon
