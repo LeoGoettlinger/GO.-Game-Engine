@@ -11,7 +11,7 @@ on:
     inputs:
       run_id:
         description: Successful full build with platform release artifacts
-        default: '46246298374'
+        default: '46281356380'
         required: true
         type: string
 permissions:
@@ -40,7 +40,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.run_id || '46246298374' }}
+          RUN_ID: ${{ inputs.run_id || '46281356380' }}
         run: |
           python - <<'PY'
           import json
