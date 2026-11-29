@@ -1,0 +1,69 @@
+GO. Game Engine v4.7.2.stable.custom_build.9569e269b (2026-11-29 15:58:15 UTC) - https://github.com/LeoGoettlinger/GO.-Game-Engine
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[Vulkan Loader] DRIVER:         Checking for Driver Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanDriverName"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: Opening child device 2 - DISPLAY\MSH062E\5&1A097CD8&0&UID5527112
+[Vulkan Loader] DEBUG | DRIVER: windows_get_device_registry_files: GUID for 2 is not SoftwareComponent skipping
+[Vulkan Loader] DRIVER:         windows_get_device_registry_files: found no registry files
+[Vulkan Loader] INFO | DRIVER:  Located json file "D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers"
+[Vulkan Loader] INFO | DRIVER:  Driver D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json is not recognized as a known driver. It will be assumed to be active
+[Vulkan Loader] DRIVER:         Found ICD manifest file D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json, version 1.0.1
+[Vulkan Loader] DEBUG | DRIVER: Searching for ICD drivers named D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\vulkan_lvp.dll
+[Vulkan Loader] DRIVER:         Checking for Driver Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanDriverName"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: Opening child device 2 - DISPLAY\MSH062E\5&1A097CD8&0&UID5527112
+[Vulkan Loader] DEBUG | DRIVER: windows_get_device_registry_files: GUID for 2 is not SoftwareComponent skipping
+[Vulkan Loader] DRIVER:         windows_get_device_registry_files: found no registry files
+[Vulkan Loader] INFO | DRIVER:  Located json file "D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers"
+[Vulkan Loader] INFO | DRIVER:  Driver D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json is not recognized as a known driver. It will be assumed to be active
+[Vulkan Loader] DRIVER:         Found ICD manifest file D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json, version 1.0.1
+[Vulkan Loader] DEBUG | DRIVER: Searching for ICD drivers named D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\vulkan_lvp.dll
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[Vulkan Loader] DRIVER:         Checking for Driver Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanDriverName"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: Opening child device 2 - DISPLAY\MSH062E\5&1A097CD8&0&UID5527112
+[Vulkan Loader] DEBUG | DRIVER: windows_get_device_registry_files: GUID for 2 is not SoftwareComponent skipping
+[Vulkan Loader] DRIVER:         windows_get_device_registry_files: found no registry files
+[Vulkan Loader] INFO | DRIVER:  Located json file "D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers"
+[Vulkan Loader] INFO | DRIVER:  Driver D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json is not recognized as a known driver. It will be assumed to be active
+[Vulkan Loader] DRIVER:         Found ICD manifest file D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json, version 1.0.1
+[Vulkan Loader] DEBUG | DRIVER: Searching for ICD drivers named D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\vulkan_lvp.dll
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanExplicitLayers"
+[Vulkan Loader] WARNING | LAYER: windows_read_data_files_in_registry: Registry lookup failed to get layer manifest files.
+[Vulkan Loader] DRIVER:         Checking for Driver Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanDriverName"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: Opening child device 2 - DISPLAY\MSH062E\5&1A097CD8&0&UID5527112
+[Vulkan Loader] DEBUG | DRIVER: windows_get_device_registry_files: GUID for 2 is not SoftwareComponent skipping
+[Vulkan Loader] DRIVER:         windows_get_device_registry_files: found no registry files
+[Vulkan Loader] INFO | DRIVER:  Located json file "D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json" from registry "HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers"
+[Vulkan Loader] INFO | DRIVER:  Driver D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json is not recognized as a known driver. It will be assumed to be active
+[Vulkan Loader] DRIVER:         Found ICD manifest file D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\go-ci-lavapipe.json, version 1.0.1
+[Vulkan Loader] DEBUG | DRIVER: Searching for ICD drivers named D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\vulkan_lvp.dll
+[Vulkan Loader] DRIVER:         vkCreateDevice layer callstack setup to:
+[Vulkan Loader] DRIVER:            <Application>
+[Vulkan Loader] DRIVER:              ||
+[Vulkan Loader] DRIVER:            <Loader>
+[Vulkan Loader] DRIVER:              ||
+[Vulkan Loader] DRIVER:            <Device>
+[Vulkan Loader] DRIVER:                Using "llvmpipe (LLVM 23.1.6, 256 bits)" with driver: "D:\a\GO.-Game-Engine\GO.-Game-Engine\.cache\ui-candidate\vulkan_lvp.dll"
+Vulkan 1.4.363 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 23.1.6, 256 bits)
+
+GO_EDITOR_DOCK_BOUNDS: GO_ Git Suite [P: (1395.0, 566.0), S: (320.0, 441.0)] viewport=[P: (0.0, 0.0), S: (1920.0, 1017.0)]
+GO_EDITOR_DOCK_BOUNDS: GO_ Code Agentics [P: (1730.0, 82.0), S: (180.0, 925.0)] viewport=[P: (0.0, 0.0), S: (1920.0, 1017.0)]
+GO_EDITOR_UI_READY: player scene loaded, docks within viewport and 2D workspace settled
+
+Traceback (most recent call last):
+  File "D:\a\GO.-Game-Engine\GO.-Game-Engine\misc\scripts\go_windows_ui_smoke.py", line 104, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\a\GO.-Game-Engine\GO.-Game-Engine\misc\scripts\go_windows_ui_smoke.py", line 73, in main
+    raise RuntimeError("Editor client extends outside the captured desktop")
+RuntimeError: Editor client extends outside the captured desktop
