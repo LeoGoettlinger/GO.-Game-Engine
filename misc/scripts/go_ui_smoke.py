@@ -24,6 +24,7 @@ def main() -> int:
         action="store_true",
         help="Explicitly send one fixed synthetic chat through the native editor UI; no tools",
     )
+    parser.add_argument("--allow-live-synthetic-commit", action="store_true")
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.unlink(missing_ok=True)
@@ -108,6 +109,12 @@ def main() -> int:
             log.flush()
             if re.search(r"(?m)^(?:SCRIPT ERROR|ERROR):", log_path.read_text(encoding="utf-8", errors="replace")):
                 raise RuntimeError("Editor reported runtime errors before screenshot capture")
+            if args.allow_live_synthetic_commit:
+                if args.player or not wait_for_scene or len(window.stdout.splitlines()) != 1:
+                    raise RuntimeError("Live commit requires exactly one acceptance editor window")
+                from go_live_commit_ui import exercise as commit_exercise
+
+                commit_exercise(args.project.resolve(), log_path, (x, y))
             if args.allow_live_synthetic_chat:
                 if args.player or not wait_for_scene or len(window.stdout.splitlines()) != 1:
                     raise RuntimeError("Live chat requires exactly one acceptance editor window")
