@@ -9,6 +9,7 @@ import csv
 import io
 import json
 import os
+import re
 import signal
 import subprocess
 import tempfile
@@ -25,7 +26,31 @@ def input_command(*args: str) -> None:
 
 def click_text(image: Path, words: set[str], exact: bool = False) -> None:
     subprocess.run(["scrot", str(image)], check=True, timeout=15)
-    text = subprocess.check_output(["tesseract", str(image), "stdout", "tsv"], text=True, timeout=30)
+    from PIL import Image, ImageOps
+
+    windows = subprocess.check_output(
+        ["xdotool", "search", "--onlyvisible", "--name", "^Create New Project$"], text=True, timeout=15
+    ).splitlines()
+    if len(windows) != 1:
+        raise RuntimeError("Expected exactly one real Create New Project dialog")
+    info = subprocess.check_output(["xwininfo", "-id", windows[0]], text=True, timeout=15)
+    values = []
+    for label in ("Absolute upper-left X", "Absolute upper-left Y", "Width", "Height"):
+        match = re.search(rf"{label}:\s*(-?\d+)", info)
+        if not match:
+            raise RuntimeError("Missing native dialog geometry")
+        values.append(int(match[1]))
+    x, y, width, height = values
+    # OCR preprocessing is temporary only. Evidence always retains the original
+    # untouched desktop screenshot, not an enhanced image.
+    with tempfile.TemporaryDirectory(prefix="go-dialog-ocr-") as temporary:
+        ocr_path = Path(temporary) / "dialog.png"
+        with Image.open(image) as source:
+            crop = source.crop((x, y, x + width, y + height)).convert("L")
+            ImageOps.invert(crop).resize((width * 2, height * 2)).save(ocr_path)
+        text = subprocess.check_output(
+            ["tesseract", str(ocr_path), "stdout", "--psm", "11", "tsv"], text=True, timeout=30
+        )
     groups: dict[tuple[str, ...], list[dict[str, str]]] = {}
     for row in csv.DictReader(io.StringIO(text), delimiter="\t"):
         if row.get("text", "").strip():
@@ -43,7 +68,7 @@ def click_text(image: Path, words: set[str], exact: bool = False) -> None:
     left = min(int(r["left"]) for r in rows)
     top = min(int(r["top"]) for r in rows)
     height = max(int(r["height"]) for r in rows)
-    input_command("mousemove", "--sync", str(left + 8), str(top + height // 2), "click", "1")
+    input_command("mousemove", "--sync", str(x + left // 2 + 8), str(y + top // 2 + height // 4), "click", "1")
     time.sleep(0.3)
 
 

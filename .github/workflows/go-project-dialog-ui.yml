@@ -71,6 +71,8 @@ jobs:
       - name: Install X11 capture dependencies
         if: matrix.platform == 'linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth xdotool scrot openbox x11-utils mesa-vulkan-drivers libgl1-mesa-dri libxkbcommon0 tesseract-ocr git-lfs
+      - name: Install OCR preprocessing dependency
+        run: python -m pip install Pillow==11.3.0
       - name: Create projects through the real Project Manager
         run: |
           xvfb-run -a -s '-screen 0 1920x1200x24' bash -c 'openbox >/tmp/go-openbox.log 2>&1 & wm=$!; sleep 1; "$@"; result=$?; kill "$wm"; exit "$result"' capture \
