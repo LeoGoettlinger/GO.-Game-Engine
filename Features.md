@@ -11,15 +11,16 @@ und einen automatisierten Commit-Ablauf zu erweitern. Alle Godot-Funktionen blei
 > Projektanlage mit Git Suite an/aus besteht `46292156802`, einschließlich
 > Kern-Plugins, Splash und erneutem Öffnen. Ein echter nativer Live-Chat besteht
 > `46291447730` mit festem synthetischem Prompt und ausgeschalteten Werkzeugen.
-> Live-Werkzeugfreigaben, Live-Automatic-Commit samt UI-Sperre/Fehlerpfad und die
-> Windows-Sichtprüfung bleiben offen. Die Linux-Docks sind bei 1920×1200 geprüft.
+> Live-Automatic-Commit samt UI-Sperre/Fehlerpfad und die
+> Live-Werkzeugabnahme bleiben offen. Die Docks sind auf Linux (1920×1200) und
+> Windows (1920×1080, `46297861562`) mit echten Screenshots geprüft.
 
 | Bereich | Implementiert | Nachweis / offene Abnahme |
 | --- | --- | --- |
 | Agentenwerkzeuge | 37 Werkzeuge; native Calls und ausführbarer JSON-Fallback; 20-Aktionen-Limit; Freigaben | Native Tests grün; jüngste Layout-Regressionen erneut in CI; Live-Ablauf offen |
 | Plugin-Verwaltung | Offline-Katalog, geschütztes Kopieren, Aktivieren/Deaktivieren; native-only Installation | UI-Laufzeit- und visuelle Abnahme offen; native-only Bibliotheken werden nicht entladen |
 | Plugin-Paket | 8 GDScript-Addons einschließlich Dialogic; 4 gepinnte GDExtension-Releasepakete | Alle zwölf Plugins in neuesten Paketen geprüft; echte Linux-Projektanlage mit drei Kern-Defaults grün |
-| Player/Export | Echter Editor-Werkzeugaufbau, Ressourcen, Script, Undo/Redo; Bewegungsprüfung; beide Exporttypen | Beide Plattformen bei `9569e269` erfolgreich; Spielaufnahme geprüft, Linux-Editoraufnahme bei 1920×1200 abgenommen; andere Größen/Windows offen |
+| Player/Export | Echter Editor-Werkzeugaufbau, Ressourcen, Script, Undo/Redo; Bewegungsprüfung; beide Exporttypen | Beide Plattformen bei `9569e269` erfolgreich; Spielaufnahme geprüft, Linux-Editoraufnahme bei 1920×1200 abgenommen; Windows ebenfalls geprüft (`46297861562`); weitere Größen offen |
 | Kilo live | Nativer anonymer Live-Chat über echte Eingabeereignisse; zusätzlich synthetischer Planungstest | Live-Editor-Chat grün (`46291447730`); keine Projektdateien verschickt; Live-Werkzeugfreigaben noch offen |
 | Git / Automatic Commit | System-Git, LFS-Modi, asynchrone Aktionen, Lebenszyklusdialoge, Commit-Overlay | Status/LFS-Prozesse asynchron und abbrechbar; native Tests grün; Projektanlage-Tests grün; Benutzer-/UI-Abnahme offen |
 
