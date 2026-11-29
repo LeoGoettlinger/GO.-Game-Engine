@@ -4,33 +4,37 @@ Legend: `[x]` implemented and locally verifiable, `[~]` implemented but not yet 
 compiled editor/CI, `[ ]` open. A user-facing feature comparison lives in
 [`Features.md`](../../Features.md).
 
-## Current completion checkpoint (offline release gate remains blocked)
+## Current completion checkpoint (unpacked release passes; final UI/default gates open)
 
 This summary supersedes historical checkpoints below. There is still no full
 release approval.
 
-- Full **46197815039** at **4f044e5a** passed Windows/Linux editor and template
+- Full **46234094136** at **0213703f** passed Windows/Linux editor and template
   builds, native GO. suites, player/debug+release exports and all twelve plugin
-  startup cases. Independent plugin run **46197815073** also passed both OSes.
-  The deferred documentation callback and Terrain3D cleanup fixes are verified.
-- Authentic captures are in `evidence/4f044e5a/`. The editor is correctly in 2D
-  and Git rows wrap, but Agentics still clips at the right edge: visual approval
-  remains open. The latest player capture has not yet been reviewed.
-- Fresh unpacked release run **46233797975** failed: Windows stopped in the ZIP
-  safety harness; Linux's disconnected network namespace exposed Debug Draw 3D's
-  default automatic update request. No offline acceptance is claimed. Raw ZIP
-  names are now validated before Windows normalization and test logs persisted;
-  Windows confirmation of the precise original failure remains outstanding.
-- GO. now defaults Debug Draw 3D's update setting to false before native addon
-  initialization, preserving explicit project opt-in. This requires a new build
-  and offline release retest; the existing successful ZIPs are not retroactively fixed.
-- Eight source addons and four native addons pass independent startup. Proposed
-  combined defaults and real new-project UI acceptance remain open; defaults stay
-  disabled. Live approved Kilo editor interaction is also still unproven (the
-  synthetic anonymous free planning check **46045515518** is not equivalent).
-- The cause of earlier cancelled builds was `go-ci-maintenance.yml` canceling
-  older runs on every push. Cleanup is now manual-only, not an assumed platform
-  limitation. Queued/running builds do not count as acceptance.
+  startup cases. Independent plugin run **46234094088** passed both platforms.
+- **46245460292 passed unpacked release acceptance on both platforms**, using
+  those exact ZIPs and templates on fresh runners with isolated profiles. Linux
+  additionally ran in a network namespace with no external interfaces. All twelve
+  plugins passed; Dialogic, Phantom Camera and State Charts passed together after
+  import. Windows was profile-isolated, not network-blocked.
+- The original offline failure (Debug Draw 3D automatic update check) is fixed
+  and runtime-verified. Windows ZIP raw-name validation also passes. A stricter
+  combined cold-start test now enables candidate plugins before the first import;
+  this remains a gate before changing project defaults.
+- Authentic captures are in `evidence/0213703f/`. The player image was reviewed:
+  it shows the expected small gradient sprite in the running fixture window.
+  Movement/export behavior is covered by runtime tests, not inferred from this
+  still image. The editor capture still clips Agentics; both its inner content
+  and outer dock minimum width have now been reduced, pending new visual review.
+- The a6611043 build failed because its new test lacked the OptionButton header.
+  d385f254 fixes that. All 33 module/adapter files and eight native test headers
+  pass local production/test syntax checks. Full new builds are running, not
+  yet counted as passing. New native project-setup tests exercise Git opt-out,
+  disabled reminders, main-branch initialization and existing-addon preservation.
+- Real new-project UI/default activation and live approved Kilo editor interaction
+  remain open. Synthetic anonymous free planning **46045515518** is not equivalent.
+- Earlier push cancellations came from `go-ci-maintenance.yml`; cleanup is now
+  manual-only. Quick checks retain their separate latest-run concurrency policy.
 
 ## Historical implementation checklist
 

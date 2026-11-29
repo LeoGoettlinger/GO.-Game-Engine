@@ -6,22 +6,22 @@
 sondern den Editor um zwei fest eingebaute Suites, ein eigenes Branding, ein Offline-Plugin-Paket
 und einen automatisierten Commit-Ablauf zu erweitern. Alle Godot-Funktionen bleiben erhalten.
 
-> **Aktueller Status:** Vollbuild `46197815039` (`4f044e5a`) ist auf Windows und
-> Linux einschließlich Templates, nativen GO.-Tests, Player/Export und allen zwölf
-> Plugins grün. Die entpackte Offline-Abnahme `46233797975` ist dagegen fehlgeschlagen:
-> Debug Draw 3D versucht standardmäßig eine Update-Abfrage; Windows scheitert zuvor
-> im ZIP-Prüfharness. Korrekturen sind implementiert, aber noch nicht bestätigt.
-> Agentics bleibt rechts teilweise abgeschnitten; kombinierte Projektdefaults und
-> Live-Editor-KI-Abnahme sind offen. Ältere Abschnitte dokumentieren den Verlauf.
+> **Aktueller Status:** Vollbuild `46234094136` (`0213703f`) ist auf Windows und
+> Linux einschließlich Templates, nativen GO.-Tests, Player/Export und zwölf Plugins
+> grün. Auch die entpackten Pakete bestehen `46245460292`; Linux wurde dabei ohne
+> externe Netzwerkschnittstelle geprüft, Windows mit isoliertem Profil. Drei
+> Kern-Plugins laufen gemeinsam nach Import. Kaltstart und tatsächliche
+> Projektdefault-Aktivierung werden zusätzlich geprüft. Die Agentics-Breitenkorrektur
+> benötigt noch eine neue Aufnahme; Live-Editor-KI-Abnahme bleibt offen.
 
 | Bereich | Implementiert | Nachweis / offene Abnahme |
 | --- | --- | --- |
-| Agentenwerkzeuge | 37 Werkzeuge; native Calls und ausführbarer JSON-Fallback; 20-Aktionen-Limit; Freigaben | Syntax und eigenständige Tests grün; neue native Dock-Tests und Live-Ablauf offen |
+| Agentenwerkzeuge | 37 Werkzeuge; native Calls und ausführbarer JSON-Fallback; 20-Aktionen-Limit; Freigaben | Native Tests grün; jüngste Layout-Regressionen erneut in CI; Live-Ablauf offen |
 | Plugin-Verwaltung | Offline-Katalog, geschütztes Kopieren, Aktivieren/Deaktivieren; native-only Installation | UI-Laufzeit- und visuelle Abnahme offen; native-only Bibliotheken werden nicht entladen |
-| Plugin-Paket | 8 GDScript-Addons einschließlich Dialogic; 4 gepinnte GDExtension-Releasepakete | Windows-/Linux-Archivprüfung grün (`46042242506`); Plugin-Starttests blockieren Release bei Fehlern |
-| Player/Export | Echter Editor-Werkzeugaufbau, Ressourcen, Script, Undo/Redo; Bewegungsprüfung; beide Exporttypen | Beide Plattformen bei `551a0fa2` erfolgreich; Spielaufnahme geprüft, Editoraufnahme abgeschnitten und nicht abgenommen |
+| Plugin-Paket | 8 GDScript-Addons einschließlich Dialogic; 4 gepinnte GDExtension-Releasepakete | Alle zwölf Plugins in entpackten Paketen geprüft (`46245460292`); Kern-Defaults noch nicht aktiviert |
+| Player/Export | Echter Editor-Werkzeugaufbau, Ressourcen, Script, Undo/Redo; Bewegungsprüfung; beide Exporttypen | Beide Plattformen bei `0213703f` erfolgreich; Spielaufnahme geprüft, Editoraufnahme noch nicht abgenommen |
 | Kilo live | Anonymer, free-only Live-Planungstest mit festem synthetischem Prompt | Live-Planungstest grün (`46045515518`); keine Projektdateien verschickt; kein Ersatz für einen Live-Editor-Agentenlauf |
-| Git / Automatic Commit | System-Git, LFS-Modi, asynchrone Aktionen, Lebenszyklusdialoge, Commit-Overlay | Status/LFS-Prozesse jetzt asynchron und abbrechbar; Startup-Korrektur und neue native Tests noch in CI; Benutzer-/UI-Abnahme offen |
+| Git / Automatic Commit | System-Git, LFS-Modi, asynchrone Aktionen, Lebenszyklusdialoge, Commit-Overlay | Status/LFS-Prozesse asynchron und abbrechbar; native Tests grün; neue Projektanlage-Tests in CI; Benutzer-/UI-Abnahme offen |
 
 Details und Grenzen stehen in [`docs/go/ROADMAP.md`](docs/go/ROADMAP.md).
 
