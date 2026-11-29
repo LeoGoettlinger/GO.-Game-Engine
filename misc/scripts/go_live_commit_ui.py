@@ -107,6 +107,39 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
     from go_live_editor_interaction import exercise as chat
 
     chat(project, log_path, origin)
+    # Reject a second push at the bare receiver. The local commit must survive,
+    # the remote must remain unchanged, and the regular Push control must work
+    # again once the receiver allows it. Never rewrite either history.
+    reject_hook = remote / "hooks/pre-receive"
+    rejected = remote / "go-rejected"
+    reject_hook.write_text(f'#!/bin/sh\ntouch "{rejected}"\necho "GO synthetic receiver rejection" >&2\nexit 1\n')
+    reject_hook.chmod(0o755)
+    marker.unlink()
+    (project / "synthetic-note.txt").write_text("Synthetic acceptance: document blue player movement and jump.\n")
+    press(40, 82, "reject-refresh.png")
+    time.sleep(3)
+    press(80, 156, "reject-before.png")
+    subprocess.run(["xdotool", "key", "--clearmodifiers", "Return"], check=True)
+    deadline = time.monotonic() + 180
+    while not rejected.exists():
+        if time.monotonic() > deadline:
+            raise RuntimeError("Receiver rejection was never exercised")
+        time.sleep(0.2)
+    time.sleep(3)
+    rejected_head = git(project, "rev-parse", "HEAD")
+    if rejected_head == after or git(remote, "rev-parse", "main") != after:
+        raise RuntimeError("Rejected push did not preserve local/remote history")
+    if git(project, "rev-list", "--count", f"{after}..HEAD") != "1":
+        raise RuntimeError("Rejected commit history unexpectedly changed")
+    subprocess.run(["scrot", str(logs / "push-rejected.png")], check=True)
+    reject_hook.unlink()
+    press(215, 82, "push-retry.png")
+    deadline = time.monotonic() + 45
+    while git(remote, "rev-parse", "main") != rejected_head:
+        if time.monotonic() > deadline:
+            raise RuntimeError("Normal Push control did not recover after rejected Automatic Commit")
+        time.sleep(0.2)
+    time.sleep(3)
     (logs / "commit-result.json").write_text(
         json.dumps(
             {
@@ -114,8 +147,9 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
                 "before": before,
                 "after": after,
                 "subject": subject,
+                "rejected_commit_recovered": rejected_head,
                 "remote": "disposable local bare repository",
-                "scope": "actual confirmation, live non-fallback message, commit and push, subsequent native chat; lock-input screenshots require review; push rejection not covered",
+                "scope": "actual confirmation, live non-fallback message, commit and push, subsequent native chat; lock-input screenshots require review; rejected push preserves local history and normal Push control recovers",
             },
             indent=2,
         )
