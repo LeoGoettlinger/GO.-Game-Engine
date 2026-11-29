@@ -144,7 +144,11 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
     # Project tools are enabled through the real switch; Auto-Approve stays off.
     target = project / "live_approved.gd"
     content = "extends Node\n# GO_LIVE_APPROVAL_OK\n"
-    prompt = 'Synthetic acceptance: use create_script exactly once with path res://live_approved.gd and content "extends Node\\n# GO_LIVE_APPROVAL_OK\\n". Do not read files or use other tools. Wait for approval; after the tool result reply GO_LIVE_APPROVAL_DONE.'
+    prompt = (
+        "Synthetic acceptance. Request this tool now by returning this exact JSON object, not a plan or explanation: "
+        + json.dumps({"tool": "create_script", "arguments": {"path": "res://live_approved.gd", "content": content}})
+        + ". Do not read files or request any other tool. The editor will ask me to approve. After receiving the successful tool result, reply GO_LIVE_APPROVAL_DONE."
+    )
 
     def input_event(*args: str) -> None:
         subprocess.run(["xdotool", *args], check=True, timeout=15)
@@ -166,6 +170,9 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
         if window.returncode == 0 and len(window.stdout.splitlines()) == 1:
             break
         if time.monotonic() > deadline:
+            history_text = (project / ".godot/editor/go_chat_history.json").read_text()
+            (logs / "synthetic-chat-history.json").write_text(history_text)
+            print("Synthetic live agent history:", history_text[-12000:], flush=True)
             subprocess.run(["scrot", str(logs / "agent-failed.png")], check=True)
             raise RuntimeError("Live agent did not reach the separate file approval")
         time.sleep(0.2)
