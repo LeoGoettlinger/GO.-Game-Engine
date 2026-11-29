@@ -741,6 +741,11 @@ GoAgenticsDock::GoAgenticsDock() {
 	approval_content->set_custom_minimum_size(Size2(600, 0) * EDSCALE);
 	approval->add_child(approval_content);
 	approval_summary = memnew(Label);
+	// Give the wrapped warning a real width before the hidden dialog computes
+	// its minimum height. A zero-width initial layout can grow the dialog past
+	// the desktop and leave Apply/Deny below the screen.
+	approval_summary->set_custom_minimum_size(Size2(600, 0) * EDSCALE);
+	approval_summary->set_size(Size2(600, 0) * EDSCALE);
 	approval_summary->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	approval_content->add_child(approval_summary);
 	approval->get_ok_button()->set_text(TTR("Apply"));

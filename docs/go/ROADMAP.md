@@ -50,14 +50,23 @@ still withheld for the remaining interaction gates listed here.
   remains unchanged, and the ordinary Push button then recovers without rewriting
   history. Evidence: `evidence/9569e269-live-commit-46298638054/`. This is not an
   exhaustive proof of blocking every possible OS input or external process.
-- Live agent file approval is being tested separately in the extended synthetic
-  workflow. The first attempt did not reach the approval dialog; it is not marked
-  passed. Native offline approval/UndoRedo/path/budget tests are distinct evidence.
-- Visual review found mojibake in source punctuation (ellipsis/dashes). Commit
-  **47efc87c** replaces these UI literals with encoding-safe ASCII punctuation;
-  all six changed C++ files pass clang-format. Full build **46299303638** is
-  running. All earlier binary evidence applies to 9569e269, not this new build.
-  Final source-matched package/UI validation remains required after that build.
+- Live agent file approval reached the correct before/after preview in
+  **46299277285**, with no pre-approval write. However the actual dialog extended
+  below the desktop, hiding Apply/Deny; the overall run timed out and is NOT a
+  pass. Screenshot: `evidence/9569e269-live-commit-46299277285-failed/agent-approval.png`.
+  **c3d1863f** establishes the wrapped warning's width before minimum-height
+  calculation. The acceptance harness now rejects off-screen dialogs and must
+  click a visible Apply button, not bypass clipping with Return. This fix still
+  needs a compiled UI rerun; native offline tests are separate evidence.
+- Visual review also found mojibake in source punctuation. **47efc87c** replaces
+  those UI literals with encoding-safe ASCII punctuation. Full **46299303638**
+  is running; newer **46299783736** includes the approval-layout fix and waits
+  behind it. Attempting to cancel the superseded build returned integration
+  HTTP 403, so neither run was silently cancelled. C++ changed-file clang-format
+  passes. All prior binary evidence applies to **9569e269**. Final source-matched
+  package, desktop and live approval validation must use **46299783736** once its
+  candidates/packages exist; the artifact-only workflows still default to the
+  older run until then. No new binary pass is claimed for these source fixes.
 - Eight capture/live-fixture safety tests and five export-orchestration tests pass
   locally. New workflow YAML and embedded Python compile successfully; Python
   changed-file ruff checks pass. No tag/release has been published.
