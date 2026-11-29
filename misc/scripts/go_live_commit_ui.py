@@ -47,7 +47,12 @@ def click(words: set[str], evidence: Path) -> None:
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "ocr.png"
         with Image.open(evidence) as source:
-            ImageOps.invert(source.convert("L")).resize((source.width * 2, source.height * 2)).save(path)
+            # Remove the dark button backgrounds before inversion; otherwise
+            # Tesseract treats bright button outlines as strokes in the labels.
+            ImageOps.invert(source.convert("L").point(lambda pixel: 255 if pixel > 150 else 0)).resize((
+                source.width * 2,
+                source.height * 2,
+            )).save(path)
         text = subprocess.check_output(["tesseract", str(path), "stdout", "--psm", "11", "tsv"], text=True, timeout=30)
     groups = {}
     for row in csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE):
