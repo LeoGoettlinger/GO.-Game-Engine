@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 import go_ui_smoke as smoke
 
@@ -121,6 +121,54 @@ class CaptureTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 live.exercise(root, log, (0, 0))
             run.assert_not_called()
+
+
+class ApprovalControlTests(unittest.TestCase):
+    def exercise(self, *, height=600, windows="42\n", ambiguous=False):
+        import go_project_dialog_ui as dialog
+
+        geometry = f"Absolute upper-left X: 100\nAbsolute upper-left Y: 100\nWidth: 800\nHeight: {height}\n"
+        # Tesseract TSV is not CSV-quoted. An isolated quote must not consume
+        # following rows, including the actual Apply button.
+        header = "block_num\tpar_num\tline_num\tleft\ttop\twidth\theight\ttext\n"
+        tsv = header + '1\t1\t1\t0\t0\t10\t10\t"\n' + "2\t1\t1\t100\t800\t60\t24\tApply\n"
+        if ambiguous:
+            tsv += "3\t1\t1\t200\t800\t60\t24\tApply\n"
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            patch.dict("sys.modules", {"PIL": MagicMock()}),
+            patch.object(dialog.subprocess, "run"),
+            patch.object(
+                dialog.subprocess, "check_output", side_effect=[windows, geometry, "1920 1200\n", tsv]
+            ) as read,
+            patch.object(dialog, "input_command") as click,
+            patch.object(dialog.time, "sleep"),
+        ):
+            if height > 1100 or windows != "42\n" or ambiguous:
+                with self.assertRaises(RuntimeError):
+                    dialog.click_text(
+                        Path(temporary) / "actual.png", {"apply"}, exact=True, title="Code Agentics: Confirm Change"
+                    )
+                click.assert_not_called()
+                if height > 1100:
+                    self.assertEqual(read.call_count, 3)  # No OCR of a clipped dialog.
+            else:
+                dialog.click_text(
+                    Path(temporary) / "actual.png", {"apply"}, exact=True, title="Code Agentics: Confirm Change"
+                )
+                click.assert_called_once_with("mousemove", "--sync", "158", "506", "click", "1")
+
+    def test_clipped_approval_refuses_all_input(self):
+        self.exercise(height=1600)
+
+    def test_duplicate_approval_windows_refuse_input(self):
+        self.exercise(windows="42\n43\n")
+
+    def test_ambiguous_apply_labels_refuse_input(self):
+        self.exercise(ambiguous=True)
+
+    def test_visible_apply_uses_native_origin_and_raw_tsv(self):
+        self.exercise()
 
 
 if __name__ == "__main__":

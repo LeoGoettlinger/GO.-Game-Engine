@@ -188,9 +188,15 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
         completed = any(
             entry.get("role") == "Assistant" and "GO_LIVE_APPROVAL_DONE" in entry.get("text", "") for entry in entries
         )
-        if target.exists() and completed and "Tool create_script" in history:
+        successful_tool = any(
+            entry.get("role") == "Tool create_script" and '"ok":true' in entry.get("text", "").replace(" ", "")
+            for entry in entries
+        )
+        if target.exists() and completed and successful_tool:
             if target.read_text() != content:
                 raise RuntimeError("Approved file did not match requested synthetic content")
+            (logs / "synthetic-chat-history.json").write_text(history)
+            (logs / "approved-script.gd.txt").write_text(target.read_text())
             break
         if time.monotonic() > deadline:
             raise RuntimeError("Approved live tool loop did not finish")
