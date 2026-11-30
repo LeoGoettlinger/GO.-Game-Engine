@@ -31,9 +31,18 @@ manual acceptance gaps are in [ACCEPTANCE.md](ACCEPTANCE.md).
   approval buttons on screen. The live harness now restarts normally after its
   geometry preflight: the screenshot-only acceptance mode owns PROCESS and must
   not be used to validate real agent tool execution.
-- [x] Quick Checks **46369936421** passed. Twelve local capture/approval safety
+- [x] Quick Checks **46369936421** passed. Sixteen local capture/approval safety
   tests and five export-orchestration tests pass; changed Python ruff, workflow
   YAML and embedded-Python checks pass.
+- [x] Live-tool evidence hardening in **b309245d**: parse adapter results as
+  JSON, require top-level boolean `ok: true`, ignore old requests, and require
+  the exact assistant completion after the successful tool result. Sixteen
+  local regression tests pass; saved live evidence **46371051024** still passes.
+- [ ] Latest live rerun **46469023752** failed before the tool step: Kilo returned
+  `Provider returned error`, and the editor correctly used the local fallback
+  commit message. This is not live-model acceptance; the failed screenshot is
+  retained in `evidence/c3d1863f-live-commit-46469023752-failed/`. No engine source
+  or release binary was changed by the assertion hardening.
 - [ ] Remaining complete manual §14 coverage: reminder scenario screenshots,
   plugin-management UI paths, live model-catalog picker, and broad live scene/
   UndoRedo sequences. The live file-edit test does not stand in for those tests.

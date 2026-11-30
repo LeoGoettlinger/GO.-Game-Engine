@@ -83,6 +83,21 @@ extends Node
 [gesperrte UI nach Tastatureingabe](evidence/c3d1863f-live-commit-46371051024/commit-lock-input.png) ·
 [Ergebnisprotokoll](evidence/c3d1863f-live-commit-46371051024/commit-result.json)
 
+## Nachprüfung nach dem Kandidaten
+
+Die Abnahmeprüfung wurde in `b309245d` verschärft: Nur ein gültiges JSON-Ergebnis
+mit `ok: true` als echtem Boolean auf oberster Ebene zählt. Alte Anfragen und
+vorzeitige oder nur zitierte Abschlussantworten können keinen Erfolg vortäuschen.
+16 lokale Regressionstests bestehen; der gespeicherte Erfolgsnachweis von
+`46371051024` besteht ebenfalls diese strengere Auswertung.
+
+Der erneute Live-Lauf `46469023752` scheiterte vor dieser Werkzeugprüfung an
+`Kilo Gateway error: Provider returned error`. GO. führte den Commit/Push mit
+der vorgesehenen Ersatznachricht aus; die Abnahme lehnte dies korrekt als
+Live-Modellerfolg ab. Der ursprüngliche Erfolgsnachweis wird nicht gelöscht,
+der neuere Fehllauf aber auch nicht als bestanden umgedeutet. Engine-Binaries
+und deren Quellrevision sind unverändert; kein erster Release wurde publiziert.
+
 ## Noch nicht als vollständige §14-Abnahme behauptet
 
 - Die komplette Reminder-Matrix und der Plugin-Verwaltungsdialog sind nativ

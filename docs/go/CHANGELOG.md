@@ -2,6 +2,17 @@
 
 ## 4.7.2.go.0.1.0 — in development
 
+### Acceptance hardening after the candidate
+
+- Parse actual live tool-result JSON instead of searching for a success substring.
+  Require boolean success at the top level, a result from the current request,
+  and the exact assistant completion afterwards. Four new regression tests cover
+  nested success, wrong types, invalid JSON, old responses and wrong ordering.
+- Sixteen local UI/approval tests pass. The saved successful live result still
+  satisfies the stricter check. Live rerun 46469023752 stopped earlier because
+  the gateway provider errored and GO. used the documented fallback message;
+  that rerun is explicitly not marked successful. Engine binaries are unchanged.
+
 ### Tested release candidate c3d1863f
 
 - Windows/Linux editors and templates, packaged plugins, fresh unpacked releases
