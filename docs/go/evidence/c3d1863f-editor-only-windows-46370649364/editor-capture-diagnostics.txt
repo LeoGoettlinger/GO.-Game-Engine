@@ -1,0 +1,3 @@
+GO_WINDOWS_CLIENT: 0,23,1920,1017; desktop=(1920, 1080)
+GO_WINDOWS_CAPTURE_GEOMETRY: (L-8, T-8, R1928, B1048); desktop=(1920, 1080)
+GO_EDITOR_UI_CAPTURED: actual Windows desktop; visual review still required
