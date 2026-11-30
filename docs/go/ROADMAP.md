@@ -38,6 +38,8 @@ manual acceptance gaps are in [ACCEPTANCE.md](ACCEPTANCE.md).
   JSON, require top-level boolean `ok: true`, ignore old requests, and require
   the exact assistant completion after the successful tool result. Sixteen
   local regression tests pass; saved live evidence **46371051024** still passes.
+  Fresh Quick Checks **46469023747** passed in full, including GDScript parsing,
+  C++ guardrails, mock gateway, local Git/LFS transport and packaging checks.
 - [ ] Latest live rerun **46469023752** failed before the tool step: Kilo returned
   `Provider returned error`, and the editor correctly used the local fallback
   commit message. This is not live-model acceptance; the failed screenshot is
