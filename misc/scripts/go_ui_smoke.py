@@ -112,9 +112,37 @@ def main() -> int:
             if args.allow_live_synthetic_commit:
                 if args.player or not wait_for_scene or len(window.stdout.splitlines()) != 1:
                     raise RuntimeError("Live commit requires exactly one acceptance editor window")
+                # The screenshot fixture owns the dock's PROCESS notification
+                # and deliberately does not run live tools. Restart the same
+                # binary normally before exercising the real agent loop.
+                command = list(process.args)
+                if command[-2:] != ["--", "--go-ui-acceptance"]:
+                    raise RuntimeError("Unexpected fixture launch arguments")
+                process.terminate()
+                process.wait(timeout=15)
+                print("GO_LIVE_PRODUCTION_RESTART: normal editor, no acceptance command-line hooks", flush=True)
+                process = subprocess.Popen(command[:-2] + ["--maximized"], stdout=log, stderr=subprocess.STDOUT)
+                live_window = subprocess.check_output(
+                    ["xdotool", "search", "--sync", "--onlyvisible", "--pid", str(process.pid)], text=True, timeout=60
+                ).splitlines()
+                if len(live_window) != 1:
+                    raise RuntimeError("Expected exactly one normal editor window")
+                time.sleep(8)
+                native = subprocess.check_output(["xwininfo", "-id", live_window[0]], text=True, timeout=15)
+                actual = []
+                for label in ("Absolute upper-left X", "Absolute upper-left Y", "Width", "Height"):
+                    match = re.search(rf"{label}:\s*(-?\d+)", native)
+                    if match is None:
+                        raise RuntimeError("Missing normal editor geometry")
+                    actual.append(int(match[1]))
+                if actual != [x, y, width, height]:
+                    raise RuntimeError(f"Normal editor layout differs from reviewed fixture: {actual}")
                 from go_live_commit_ui import exercise as commit_exercise
 
                 commit_exercise(args.project.resolve(), log_path, (x, y))
+                log.flush()
+                if re.search(r"(?m)^(?:SCRIPT ERROR|ERROR):", log_path.read_text(encoding="utf-8", errors="replace")):
+                    raise RuntimeError("Normal editor reported runtime errors during live interactions")
             if args.allow_live_synthetic_chat:
                 if args.player or not wait_for_scene or len(window.stdout.splitlines()) != 1:
                     raise RuntimeError("Live chat requires exactly one acceptance editor window")

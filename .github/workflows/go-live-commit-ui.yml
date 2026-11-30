@@ -4,7 +4,7 @@ name: GO. Live Synthetic Automatic Commit
 on:
   push:
     branches: [arena/a15e5657-go-game-engine]
-    paths: ['.github/workflows/go-live-commit-ui.yml', 'misc/scripts/go_live_commit_ui.py']
+    paths: ['.github/workflows/go-live-commit-ui.yml', 'misc/scripts/go_live_commit_ui.py', 'misc/scripts/go_ui_smoke.py']
   workflow_dispatch:
     inputs:
       run_id:
