@@ -4,82 +4,46 @@ Legend: `[x]` implemented and locally verifiable, `[~]` implemented but not yet 
 compiled editor/CI, `[ ]` open. A user-facing feature comparison lives in
 [`Features.md`](../../Features.md).
 
-## Current completion checkpoint (builds, packaged setup and live chat proven)
+## Current completion checkpoint — tested release candidate c3d1863f
 
-This summary supersedes historical checkpoints below. Full release approval is
-still withheld for the remaining interaction gates listed here.
+**The remaining core technical gates now pass.** This is a tested release
+candidate, not a blanket declaration that every manual item in PROMPT.md §14
+has been demonstrated. Exact downloads, test scopes, screenshots and remaining
+manual acceptance gaps are in [ACCEPTANCE.md](ACCEPTANCE.md).
 
-- Full **46281356380**, source **9569e269**, is successful on Windows and Linux:
-  editors, debug/release templates, all native GO. suites, player/export checks,
-  and all twelve plugin startup cases. Independent **46281356448** is also green.
-- **46291191377** verifies those newest unpacked ZIPs and templates on both OSes,
-  including all twelve plugins and cold startup with eight source addons present
-  and three core defaults active. Linux has no external network interface;
-  Windows uses an isolated profile, not an OS-enforced network block.
-- **46292156802 passes actual Linux Project Manager interaction**, using packaged
-  binaries. Real key/mouse input creates projects with Git Suite on and off.
-  Assertions verify settings, reminders, main-branch Git initialization, LFS
-  attributes, copied/active core addons, splash, and no repository/addons after
-  opt-out. Both projects cold-import and reopen successfully. Screenshots and
-  resulting configurations are in `evidence/9569e269-project-dialog/`.
-- **46291447730 passes live chat in the native editor**, not merely an HTTP probe.
-  Actual input events send a fixed synthetic prompt through the Kilo client;
-  persisted history and the screenshot confirm the assistant's expected reply.
-  Project tools stay disabled and no project file contents are sent. Evidence:
-  `evidence/9569e269-live-chat/`. This proves live chat, NOT live approved tool
-  edits or AI-generated Automatic Commit/push with blocked background input.
-- Linux dock visual review at **1920×1200** passed in **46286250079**. The complete
-  menus, model picker, switches, history and privacy notice are visible. Native
-  dock bounds, absolute client bounds and runtime-error rejection are enforced.
-  Use `evidence/9569e269-editor-only/`, not the older full-build capture, whose
-  workflow snapshot still forcibly resized X11 windows after readiness.
-- **Windows and Linux candidate UI gate 46297861562 passed.** Windows native
-  rendering works with a pinned, CI-only Vulkan loader and Mesa lavapipe. The
-  elevated runner required a disposable registry ICD entry, not environment
-  overrides. Native physical-pixel client bounds and runtime-error checks pass.
-  The actual Windows screenshot was reviewed: scene, menus, both GO. docks and
-  privacy text are visible at 1920×1080. Evidence is preserved in
-  `evidence/9569e269-editor-only-windows-46297861562/`. Software driver files are
-  never added to release archives. This does not prove every GPU or resolution.
-- **Live Automatic Commit 46298638054 passed**, source 9569e269: actual Refresh,
-  confirmation and Return input, native Kilo-generated non-fallback subject,
-  commit and push to a disposable local bare repository. The overlay screenshots
-  were reviewed before/after Ctrl+N: the original scene remains and no new scene
-  tab appears. Subsequent native chat succeeds. A second automatic push is
-  deliberately rejected by the receiver; the local commit survives, the remote
-  remains unchanged, and the ordinary Push button then recovers without rewriting
-  history. Evidence: `evidence/9569e269-live-commit-46298638054/`. This is not an
-  exhaustive proof of blocking every possible OS input or external process.
-- Live agent file approval reached the correct before/after preview in
-  **46299277285**, with no pre-approval write. However the actual dialog extended
-  below the desktop, hiding Apply/Deny; the overall run timed out and is NOT a
-  pass. Screenshot: `evidence/9569e269-live-commit-46299277285-failed/agent-approval.png`.
-  **c3d1863f** establishes the wrapped warning's width before minimum-height
-  calculation. The acceptance harness now rejects off-screen dialogs and must
-  click a visible Apply button, not bypass clipping with Return. This fix still
-  needs a compiled UI rerun; native offline tests are separate evidence.
-- Visual review also found mojibake in source punctuation. **47efc87c** replaces
-  those UI literals with encoding-safe ASCII punctuation. Full **46299303638**
-  is running; newer **46299783736** includes the approval-layout fix and waits
-  behind it. Attempting to cancel the superseded build returned integration
-  HTTP 403, so neither run was silently cancelled. C++ changed-file clang-format
-  passes. All prior binary evidence applies to **9569e269**. Final source-matched
-  package, desktop and live approval validation must use **46299783736** once its
-  candidates/packages exist; the artifact-only workflows still default to the
-  older run until then. No new binary pass is claimed for these source fixes.
-- Twelve capture/live-fixture/approval safety tests and five export-orchestration tests pass
-  locally. New workflow YAML and embedded Python compile successfully; Python
-  changed-file ruff checks pass. The four follow-up workflows also pass YAML and
-  embedded-Python syntax validation. Regression coverage explicitly refuses
-  clipped dialogs, duplicate windows and ambiguous Apply labels, and checks
-  native-origin coordinate conversion with raw (non-CSV-quoted) OCR TSV.
-- A session-local build watcher waits for **46299783736** to succeed, then verifies
-  repository, branch, exact source SHA and a clean, unchanged-engine worktree
-  before retargeting the four artifact-only workflows and pushing that checkpoint.
-  Build failure or unexpected edits stop the watcher; it does not approve a
-  release. As a sandbox process, it must be checked again if the session is
-  restored. The plugin acceptance run **46299783769** separately waits for this
-  exact source. No tag/release has been published.
+- [x] Full **46299783736**, source **c3d1863f**, Windows/Linux editors, templates,
+  native tests and player/exports. Plugin gate **46299783769** passed both OSes.
+- [x] Unpacked newest packages **46369936393**, including twelve plugins and
+  combined core cold start. Linux network-disconnected; Windows profile-isolated.
+- [x] Actual Linux project creation **46369936348**: Git on/off, main branch,
+  settings, core plugins, splash and reopen. Evidence: `evidence/c3d1863f-project-dialog/`.
+- [x] Desktop capture **46369936498**: Linux 1920×1200 and Windows 1920×1080;
+  native bounds and runtime-error checks. Windows software Vulkan is CI-only.
+- [x] Live workflow **46371051024**: native Kilo-generated Automatic Commit,
+  local bare remote push, overlay/input check, native chat, intentional receiver
+  rejection, retained local commit and normal Push UI recovery.
+- [x] Same live workflow: actual separate file approval in the normal editor,
+  no pre-approval file, clicked visible Apply, exact script contents, successful
+  Tool create_script result and Assistant completion. Reviewed approval bounds:
+  (560, 300, 800, 600). Evidence: `evidence/c3d1863f-live-commit-46371051024/`.
+- [x] Fixed punctuation encoding and oversized approval warning layout are in
+  the compiled source above. Screenshots verify readable text and all three
+  approval buttons on screen. The live harness now restarts normally after its
+  geometry preflight: the screenshot-only acceptance mode owns PROCESS and must
+  not be used to validate real agent tool execution.
+- [x] Quick Checks **46369936421** passed. Twelve local capture/approval safety
+  tests and five export-orchestration tests pass; changed Python ruff, workflow
+  YAML and embedded-Python checks pass.
+- [ ] Remaining complete manual §14 coverage: reminder scenario screenshots,
+  plugin-management UI paths, live model-catalog picker, and broad live scene/
+  UndoRedo sequences. The live file-edit test does not stand in for those tests.
+- [ ] No release tag/public GitHub Release has been created. The tested ZIPs and
+  export templates are downloadable Actions artifacts; see ACCEPTANCE.md.
+
+The previous source 9569e269 and failed captures remain as historical evidence,
+not current blockers or substitutes for the corrected binary's results. The
+session-local follow-up worker was executed after confirming the successful
+build, retargeted four workflows in **361b1eb2**, and has completed its purpose.
 
 ## Historical implementation checklist
 

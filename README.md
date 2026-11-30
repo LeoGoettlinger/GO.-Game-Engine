@@ -22,20 +22,22 @@ scope for this release.
 
 ## Status
 
-Dieser Fork wird gerade aus der Anforderungsdatei `PROMPT.md` heraus aufgebaut. Eine kompakte
-Übersicht der GO.-exklusiven Funktionen steht in [`Features.md`](Features.md). Der stabile
-Arbeitsstand, gepinnte Referenzen und der ehrliche Fortschritt stehen in
-[`docs/go/ROADMAP.md`](docs/go/ROADMAP.md). Bereits umgesetzt sind die stabile Godot-Basis,
-GO.-Branding/Version, beide Splash-Bilder mit dem exakten Schriftzug
-`A Godot Game Engine Fork by SampleCraft` in der frei lizenzierten Monocraft-Pixel-Font,
-die Dokumentations- und Lizenzgrundlage sowie die Quelltext-/Testbasis der Git Suite mit
-System-Git-Runner, Remote-Assistent und LFS-Manager. Features, die nur in CI oder einem kompilierten Editor
-beweisbar sind, werden im Roadmap-Dokument ausdrücklich als offen markiert.
+Ein geprüfter **Windows-/Linux-Release-Kandidat** steht als Actions-Artefakt bereit.
+Editoren, Export-Templates, zwölf Plugins, entpackte Pakete und echte Projektanlage
+bestehen die CI-Abnahme. Im normalen Editor sind außerdem Live-Automatic-Commit,
+Push-Fehlerbehandlung und eine tatsächlich genehmigte Agenten-Dateiänderung geprüft.
+
+**[Downloads, genaue Testbelege und verbleibende Abnahmegrenzen](docs/go/ACCEPTANCE.md)**
+
+Der geprüfte Engine-Stand ist `c3d1863f` (`4.7.2.go.0.1.0`). Das ist noch keine
+pauschale Freigabe sämtlicher manueller Szenarien aus `PROMPT.md` §14 und kein
+publizierter Release-Tag. Den Funktionsvergleich enthält [`Features.md`](Features.md),
+den aktuellen Stand und historische Nachweise [`docs/go/ROADMAP.md`](docs/go/ROADMAP.md).
 
 ## Die zwei Suites
 
 1. **GO. Git Suite** — Status, Stage/Unstage, Diff, Commit, Pull/Push, Verlauf, Remote-Assistent
-   für GitHub/Codeberg/GitLab/Custom, automatische Git-LFS-Einrichtung und der deterministische
+   für GitHub/Codeberg/GitLab/Custom, automatische Git-LFS-Einrichtung und
    **Automatic Commit** mit vollständiger UI-Sperre. Credentials bleiben beim System-Git.
 2. **Code Agentics** — ein nativ nachgebauter, umgebrandeter Kilo-Free-Agent. Ausschließlich
    anonyme Gratis-Modelle über das Kilo Gateway, Standard `kilo-auto/free`; kein Login, keine

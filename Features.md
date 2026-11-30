@@ -6,26 +6,22 @@
 sondern den Editor um zwei fest eingebaute Suites, ein eigenes Branding, ein Offline-Plugin-Paket
 und einen automatisierten Commit-Ablauf zu erweitern. Alle Godot-Funktionen bleiben erhalten.
 
-> **Aktueller Status:** Vollbuild `46281356380` (`9569e269`) und entpackte
-> Paketabnahme `46291191377` sind auf Windows/Linux grün. Die echte Linux-
-> Projektanlage mit Git Suite an/aus besteht `46292156802`, einschließlich
-> Kern-Plugins, Splash und erneutem Öffnen. Ein echter nativer Live-Chat besteht
-> `46291447730` mit festem synthetischem Prompt und ausgeschalteten Werkzeugen.
-> Live-Automatic-Commit mit lokalem Push und Wiederherstellung nach abgelehntem
-> Push besteht `46298638054`. Live-Dateifreigaben bleiben offen. Die Docks sind auf Linux (1920×1200) und
-> Windows (1920×1080, `46297861562`) mit echten Screenshots geprüft. Eine dabei
-> gefundene Zeichenkodierungsstörung ist im Quelltext korrigiert (`47efc87c`);
-> außerdem wurde ein übergroßer Agenten-Freigabedialog korrigiert (`c3d1863f`).
-> Der neueste Vollbuild `46299783736` und dessen Paket-/UI-Abnahme sind noch offen.
+> **Aktueller Status:** Geprüfter Release-Kandidat **c3d1863f**. Vollbuild
+> `46299783736`, Plugin-Abnahme `46299783769`, entpackte Pakete `46369936393`,
+> echte Projektanlage `46369936348` und Windows-/Linux-Desktop `46369936498`
+> sind grün. **Live-Test `46371051024` besteht** Automatic Commit, Push-Rejektion
+> mit Wiederherstellung und eine echte Agenten-Dateifreigabe im normal gestarteten
+> Editor. Der zuvor übergroße Freigabedialog ist sichtbar korrigiert.
+> [Downloads, Belege und verbleibende manuelle Abnahmegrenzen](docs/go/ACCEPTANCE.md).
 
 | Bereich | Implementiert | Nachweis / offene Abnahme |
 | --- | --- | --- |
-| Agentenwerkzeuge | 37 Werkzeuge; native Calls und ausführbarer JSON-Fallback; 20-Aktionen-Limit; Freigaben | Native Tests grün; jüngste Layout-Regressionen erneut in CI; Live-Ablauf offen |
+| Agentenwerkzeuge | 37 Werkzeuge; native Calls und ausführbarer JSON-Fallback; 20-Aktionen-Limit; Freigaben | Native Tests grün; echter Live-Datei-Tool-Loop mit sichtbarer Freigabe bestanden; breitere Live-Szenenabnahme offen |
 | Plugin-Verwaltung | Offline-Katalog, geschütztes Kopieren, Aktivieren/Deaktivieren; native-only Installation | UI-Laufzeit- und visuelle Abnahme offen; native-only Bibliotheken werden nicht entladen |
 | Plugin-Paket | 8 GDScript-Addons einschließlich Dialogic; 4 gepinnte GDExtension-Releasepakete | Alle zwölf Plugins in neuesten Paketen geprüft; echte Linux-Projektanlage mit drei Kern-Defaults grün |
-| Player/Export | Echter Editor-Werkzeugaufbau, Ressourcen, Script, Undo/Redo; Bewegungsprüfung; beide Exporttypen | Beide Plattformen bei `9569e269` erfolgreich; Spielaufnahme geprüft, Linux-Editoraufnahme bei 1920×1200 abgenommen; Windows ebenfalls geprüft (`46297861562`); weitere Größen offen |
-| Kilo live | Nativer anonymer Live-Chat über echte Eingabeereignisse; zusätzlich synthetischer Planungstest | Live-Editor-Chat grün (`46291447730`); keine Projektdateien verschickt; Live-Werkzeugfreigaben noch offen |
-| Git / Automatic Commit | System-Git, LFS-Modi, asynchrone Aktionen, Lebenszyklusdialoge, Commit-Overlay | Status/LFS-Prozesse asynchron und abbrechbar; native Tests grün; Projektanlage-Tests grün; Benutzer-/UI-Abnahme offen |
+| Player/Export | Echter Editor-Werkzeugaufbau, Ressourcen, Script, Undo/Redo; Bewegungsprüfung; beide Exporttypen | Beide Plattformen bei `c3d1863f` erfolgreich; Spielaufnahme geprüft, Linux-Editoraufnahme bei 1920×1200 abgenommen; Windows ebenfalls geprüft (`46369936498`); weitere Größen offen |
+| Kilo live | Nativer anonymer Live-Chat über echte Eingabeereignisse; zusätzlich synthetischer Planungstest | Live-Chat und genehmigte synthetische Dateierstellung grün (`46371051024`); keine privaten Projektdateien verschickt |
+| Git / Automatic Commit | System-Git, LFS-Modi, asynchrone Aktionen, Lebenszyklusdialoge, Commit-Overlay | Native Tests und Projektanlage grün; Live-Commit/Push, Sperroverlay und Wiederherstellung nach Push-Rejektion bestanden; Reminder-Sichtserie noch offen |
 
 Details und Grenzen stehen in [`docs/go/ROADMAP.md`](docs/go/ROADMAP.md).
 

@@ -2,6 +2,17 @@
 
 ## 4.7.2.go.0.1.0 — in development
 
+### Tested release candidate c3d1863f
+
+- Windows/Linux editors and templates, packaged plugins, fresh unpacked releases
+  and actual new-project UI pass source-matched acceptance.
+- Live native Automatic Commit, receiver push rejection/recovery and a real
+  approved agent file edit pass in the normal editor (46371051024).
+- Fixed oversized file-approval dialog and UI punctuation encoding.
+- Screenshot-only fixture mode is excluded from live agent execution; approval
+  requires a visible button within reviewed native desktop bounds.
+- Download links, exact evidence and remaining manual coverage: [ACCEPTANCE.md](ACCEPTANCE.md).
+
 ### Added
 
 - Stable Godot 4.7.2 source baseline and documented Kilo/Monocraft reference pins.
