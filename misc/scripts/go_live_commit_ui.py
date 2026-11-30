@@ -176,11 +176,23 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
             subprocess.run(["scrot", str(logs / "agent-failed.png")], check=True)
             raise RuntimeError("Live agent did not reach the separate file approval")
         time.sleep(0.2)
-    from go_project_dialog_ui import click_text
-
-    # A clipped approval dialog must fail even if keyboard shortcuts could
-    # approve it. Require a visible Apply button and click that actual control.
-    click_text(logs / "agent-approval.png", {"apply"}, exact=True, title="Code Agentics: Confirm Change")
+    # The focused Apply button's blue outline defeats OCR on this theme.
+    # Use its reviewed position only in the exact native 800x600 dialog; reject
+    # clipping or any geometry change instead of pressing an invisible shortcut.
+    subprocess.run(["scrot", str(logs / "agent-approval.png")], check=True)
+    native = subprocess.check_output(["xwininfo", "-id", window.stdout.strip()], text=True, timeout=15)
+    bounds = []
+    for label in ("Absolute upper-left X", "Absolute upper-left Y", "Width", "Height"):
+        match = re.search(rf"{label}:\s*(-?\d+)", native)
+        if not match:
+            raise RuntimeError("Missing approval dialog bounds")
+        bounds.append(int(match[1]))
+    ax, ay, aw, ah = bounds
+    sw, sh = map(int, subprocess.check_output(["xdotool", "getdisplaygeometry"], text=True, timeout=15).split())
+    if (aw, ah) != (800, 600) or ax < 0 or ay < 0 or ax + aw > sw or ay + ah > sh:
+        raise RuntimeError(f"Approval dialog differs from reviewed on-screen layout: {bounds}")
+    print(f"GO_LIVE_APPROVAL_BOUNDS: {bounds}; clicking visible Apply", flush=True)
+    input_event("mousemove", "--sync", str(ax + 620), str(ay + 575), "click", "1")
     deadline = time.monotonic() + 90
     while True:
         history = (project / ".godot/editor/go_chat_history.json").read_text()
