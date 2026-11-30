@@ -123,6 +123,68 @@ class CaptureTests(unittest.TestCase):
             run.assert_not_called()
 
 
+class LiveToolResultTests(unittest.TestCase):
+    def check_result(self, text, expected):
+        from go_live_commit_ui import approved_tool_completed
+
+        entries = [
+            {"role": "You", "text": "Synthetic file request"},
+            {"role": "Tool create_script", "text": text},
+            {"role": "Assistant", "text": "GO_LIVE_APPROVAL_DONE"},
+        ]
+        self.assertEqual(approved_tool_completed(entries), expected)
+
+    def test_requires_json_boolean_true_at_top_level(self):
+        for text in ('{"ok": true, "result": "Applied"}', '{"result":"Applied", "ok":true}'):
+            with self.subTest(text=text):
+                self.check_result(text, True)
+        for text in (
+            '{"ok":false,"example":{"ok":true}}',
+            '{"ok":"true"}',
+            '{"ok":1}',
+            '[{"ok":true}]',
+            'not JSON: "ok":true',
+            None,
+        ):
+            with self.subTest(text=text):
+                self.check_result(text, False)
+
+    def test_assistant_marker_is_not_a_successful_tool_result(self):
+        from go_live_commit_ui import approved_tool_completed
+
+        self.assertFalse(approved_tool_completed([{"role": "Assistant", "text": "GO_LIVE_APPROVAL_DONE"}]))
+        self.assertFalse(
+            approved_tool_completed([
+                {"role": "Assistant", "text": "GO_LIVE_APPROVAL_DONE"},
+                {"role": "Tool create_script", "text": '{"ok":true}'},
+            ])
+        )
+
+    def test_previous_request_success_does_not_pass_new_request(self):
+        from go_live_commit_ui import approved_tool_completed
+
+        previous = [
+            {"role": "Tool create_script", "text": '{"ok":true}'},
+            {"role": "Assistant", "text": "GO_LIVE_APPROVAL_DONE"},
+            {"role": "You", "text": "New request"},
+        ]
+        self.assertFalse(approved_tool_completed(previous))
+        self.assertFalse(approved_tool_completed(previous + [{"role": "Assistant", "text": "GO_LIVE_APPROVAL_DONE"}]))
+
+    def test_quoted_marker_and_failed_tool_do_not_pass(self):
+        from go_live_commit_ui import approved_tool_completed
+
+        success = {"role": "Tool create_script", "text": '{"ok":true}'}
+        self.assertFalse(approved_tool_completed([success, {"role": "Assistant", "text": "Not GO_LIVE_APPROVAL_DONE"}]))
+        self.assertFalse(
+            approved_tool_completed([
+                success,
+                {"role": "Tool create_script", "text": '{"ok":false}'},
+                {"role": "Assistant", "text": "GO_LIVE_APPROVAL_DONE"},
+            ])
+        )
+
+
 class ApprovalControlTests(unittest.TestCase):
     def exercise(self, *, height=600, windows="42\n", ambiguous=False):
         import go_project_dialog_ui as dialog

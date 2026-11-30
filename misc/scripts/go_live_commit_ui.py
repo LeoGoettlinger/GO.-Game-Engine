@@ -10,6 +10,33 @@ import time
 from pathlib import Path
 
 
+def approved_tool_completed(entries: list[dict]) -> bool:
+    """Require a real successful tool result followed by the final assistant reply.
+
+    Text inside error messages, nested JSON and previous assistant answers must
+    never substitute for an actual top-level boolean success from the adapter.
+    """
+    last_request = max(
+        (index for index, entry in enumerate(entries) if isinstance(entry, dict) and entry.get("role") == "You"),
+        default=-1,
+    )
+    succeeded = False
+    for entry in entries[last_request + 1 :]:
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("role") == "Tool create_script":
+            try:
+                result = json.loads(entry.get("text", ""))
+            except (TypeError, ValueError):
+                succeeded = False
+                continue
+            succeeded = isinstance(result, dict) and result.get("ok") is True
+        elif entry.get("role") == "Assistant" and entry.get("text") == "GO_LIVE_APPROVAL_DONE":
+            if succeeded:
+                return True
+    return False
+
+
 def git(project: Path, *args: str) -> str:
     return subprocess.check_output(["git", "-C", str(project), *args], text=True, timeout=20).strip()
 
@@ -196,15 +223,11 @@ def exercise(project: Path, log_path: Path, origin: tuple[int, int]) -> None:
     deadline = time.monotonic() + 90
     while True:
         history = (project / ".godot/editor/go_chat_history.json").read_text()
-        entries = [entry for session in json.loads(history)["sessions"] for entry in session]
-        completed = any(
-            entry.get("role") == "Assistant" and "GO_LIVE_APPROVAL_DONE" in entry.get("text", "") for entry in entries
-        )
-        successful_tool = any(
-            entry.get("role") == "Tool create_script" and '"ok":true' in entry.get("text", "").replace(" ", "")
-            for entry in entries
-        )
-        if target.exists() and completed and successful_tool:
+        # The active conversation alone is evidence for this request, not a
+        # successful result that happened in a previous saved conversation.
+        sessions = json.loads(history)["sessions"]
+        entries = sessions[-1] if sessions else []
+        if target.exists() and approved_tool_completed(entries):
             if target.read_text() != content:
                 raise RuntimeError("Approved file did not match requested synthetic content")
             (logs / "synthetic-chat-history.json").write_text(history)
