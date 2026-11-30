@@ -8,7 +8,7 @@ on:
     inputs:
       run_id:
         description: Full build with uploaded editor candidates
-        default: '46281356380'
+        default: '46299783736'
         required: true
         type: string
 permissions:
@@ -39,7 +39,7 @@ jobs:
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.run_id || '46281356380' }}
+          RUN_ID: ${{ inputs.run_id || '46299783736' }}
         run: |
           python - <<'PY'
           import json, os, re, subprocess
