@@ -1,0 +1,8 @@
+{
+  "source_run": 46299783736,
+  "source_sha": "c3d1863f44529e88078f71458655ce6a3cad349f",
+  "harness_sha": "361b1eb233406caf6df8295f1cabd64e611ebcec",
+  "url": "https://github.com/LeoGoettlinger/GO.-Game-Engine/actions/runs/46299783736",
+  "platform": "linux",
+  "scope": "Actual Linux new-project UI with Git Suite on/off, copied plugin defaults, splash and cold reopen. No AI requests."
+}
