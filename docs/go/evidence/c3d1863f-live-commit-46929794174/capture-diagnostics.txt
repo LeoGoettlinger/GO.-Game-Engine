@@ -1,0 +1,6 @@
+GO_CAPTURE_GEOMETRY: window=0,19,1920,1181 screen=1920,1200
+GO_LIVE_PRODUCTION_RESTART: normal editor, no acceptance command-line hooks
+GO_LIVE_EDITOR_CHAT_OK: actual input events, native Kilo client and persisted assistant reply; project tools remained off
+GO_LIVE_APPROVAL_BOUNDS: [560, 300, 800, 600]; clicking visible Apply
+GO_LIVE_COMMIT_OK: actual UI commit/push and subsequent live chat
+GO_EDITOR_UI_CAPTURED: actual X11 window; manual visual review remains required
