@@ -94,6 +94,20 @@ jobs:
             echo '::error::Release already exists; refusing to overwrite'
             exit 1
           fi
-          gh release create "$TAG" publish/* --target "$SOURCE" --draft --prerelease \
-            --title 'GO. Game Engine 4.7.2.go.0.1.0-rc1' --notes-file docs/go/RELEASE_RC1.md
-          gh release edit "$TAG" --draft=false --prerelease --latest=false
+          python - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+          commands = [
+              ['gh', 'release', 'create', os.environ['TAG'], *map(str, sorted(Path('publish').iterdir())),
+               '--target', os.environ['SOURCE'], '--draft', '--prerelease',
+               '--title', 'GO. Game Engine 4.7.2.go.0.1.0-rc1', '--notes-file', 'docs/go/RELEASE_RC1.md'],
+              ['gh', 'release', 'edit', os.environ['TAG'], '--draft=false', '--prerelease', '--latest=false'],
+          ]
+          for command in commands:
+              result = subprocess.run(command, capture_output=True, text=True, timeout=300)
+              print(result.stdout, result.stderr, flush=True)
+              if result.returncode:
+                  message = (result.stdout + result.stderr)[-5000:].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print('::error title=Release publication failed::' + message, flush=True)
+                  raise SystemExit(result.returncode)
+          PY
