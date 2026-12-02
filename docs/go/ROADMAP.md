@@ -40,11 +40,16 @@ manual acceptance gaps are in [ACCEPTANCE.md](ACCEPTANCE.md).
   local regression tests pass; saved live evidence **46371051024** still passes.
   Fresh Quick Checks **46469023747** passed in full, including GDScript parsing,
   C++ guardrails, mock gateway, local Git/LFS transport and packaging checks.
-- [ ] Latest live rerun **46469023752** failed before the tool step: Kilo returned
-  `Provider returned error`, and the editor correctly used the local fallback
-  commit message. This is not live-model acceptance; the failed screenshot is
-  retained in `evidence/c3d1863f-live-commit-46469023752-failed/`. No engine source
-  or release binary was changed by the assertion hardening.
+- [x] Strict live rerun **46929794174** passed: real non-fallback Kilo commit,
+  receiver rejection/recovery and approved file creation with ordered JSON
+  success. Evidence: `evidence/c3d1863f-live-commit-46929794174/`. The earlier
+  **46469023752** provider error remains recorded, not disguised as a pass.
+- [ ] First prerelease **go-v4.7.2.go.0.1.0-rc1** is prepared, NOT published.
+  Publication **46930748679** verified source/gates, downloaded both original
+  packages and verified all SHA256 checksums, then GitHub rejected release
+  creation: **HTTP 403: Resource not accessible by integration**. The GitHub
+  connection needs attention/reconnection in Arena. No credential workaround or
+  replacement binaries were used. Notes: [RELEASE_RC1.md](RELEASE_RC1.md).
 - [ ] Remaining complete manual §14 coverage: reminder scenario screenshots,
   plugin-management UI paths, live model-catalog picker, and broad live scene/
   UndoRedo sequences. The live file-edit test does not stand in for those tests.

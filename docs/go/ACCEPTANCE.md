@@ -98,6 +98,20 @@ Live-Modellerfolg ab. Der ursprüngliche Erfolgsnachweis wird nicht gelöscht,
 der neuere Fehllauf aber auch nicht als bestanden umgedeutet. Engine-Binaries
 und deren Quellrevision sind unverändert; kein erster Release wurde publiziert.
 
+## Erfolgreiche Wiederholung und erster Release-Versuch
+
+Der strenge Live-Test **46929794174** ist vollständig erfolgreich. Die aktuellen
+Nachweise liegen unter `evidence/c3d1863f-live-commit-46929794174/`. Die vorstehend
+beschriebene Providerstörung bleibt als historischer Fehllauf dokumentiert.
+
+Die erste Vorabversion `go-v4.7.2.go.0.1.0-rc1` ist vorbereitet, aber **nicht
+veröffentlicht**. Workflow **46930748679** hat die unveränderten Windows-/Linux-
+Pakete und SHA256-Prüfsummen erfolgreich verifiziert. GitHub verweigerte danach
+das Erstellen des Releases mit `HTTP 403: Resource not accessible by integration`.
+Die GitHub-Verbindung in Arena muss überprüft/erneut verbunden werden. Bis dahin
+gelten ausschließlich die oben verlinkten Actions-Artefakte als Downloads.
+Release Notes: [RELEASE_RC1.md](RELEASE_RC1.md).
+
 ## Noch nicht als vollständige §14-Abnahme behauptet
 
 - Die komplette Reminder-Matrix und der Plugin-Verwaltungsdialog sind nativ
