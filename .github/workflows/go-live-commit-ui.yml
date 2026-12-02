@@ -1,5 +1,7 @@
 # Explicit opt-in live synthetic-only check; never part of routine offline builds.
 # Exercise an already compiled editor; no templates or recompilation required.
+# Revalidate the ordered JSON-result assertions after the recorded provider-error run.
+# A gateway failure must remain a failure; never silently accept fallback as live AI.
 name: GO. Live Synthetic Automatic Commit
 on:
   push:
