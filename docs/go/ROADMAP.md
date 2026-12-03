@@ -48,7 +48,9 @@ manual acceptance gaps are in [ACCEPTANCE.md](ACCEPTANCE.md).
   Publication **46930748679** verified source/gates, downloaded both original
   packages and verified all SHA256 checksums, then GitHub rejected release
   creation: **HTTP 403: Resource not accessible by integration**. The GitHub
-  connection needs attention/reconnection in Arena. No credential workaround or
+  connection needs attention/reconnection in Arena. A user-requested fresh push retry
+  **47183835131** again passed source/artifact/checksum checks but failed at
+  release creation with the same HTTP 403. No release was created. No credential workaround or
   replacement binaries were used. Notes: [RELEASE_RC1.md](RELEASE_RC1.md).
 - [ ] Remaining complete manual §14 coverage: reminder scenario screenshots,
   plugin-management UI paths, live model-catalog picker, and broad live scene/
