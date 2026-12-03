@@ -1,3 +1,4 @@
+# User-requested publication retry; retain all provenance and checksum gates.
 name: GO. Publish verified first candidate
 on:
   push:
