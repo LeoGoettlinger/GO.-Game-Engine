@@ -93,8 +93,8 @@ private:
 			toggle_button->set_toggle_mode(true);
 			toggle_button->set_pressed(true);
 			toggle_button->set_text(itos(message_count));
-			toggle_button->set_accessibility_name(p_name);
-			toggle_button->set_tooltip_text(p_tooltip);
+			toggle_button->set_accessibility_name(TTRGET(p_name));
+			toggle_button->set_tooltip_text(TTRGET(p_tooltip));
 			toggle_button->set_focus_mode(FOCUS_ACCESSIBILITY);
 			toggle_button->set_theme_type_variation("EditorLogFilterButton");
 			// When toggled call the callback and pass the MessageType this button is for.
@@ -180,6 +180,8 @@ protected:
 
 public:
 	void add_message(const String &p_msg, MessageType p_type = MSG_TYPE_STD);
+	// GO. Read-only bounded snapshot for an explicitly approved diagnostic share.
+	bool get_bounded_messages(String &r_text) const;
 	void register_undo_redo(UndoRedo *p_undo_redo);
 	void deinit();
 

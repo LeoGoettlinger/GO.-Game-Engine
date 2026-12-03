@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "before": "2d104e0d095de844b3733b9f991fbb3191470ca6",
+  "after": "9f151f86515e69aa5090328a2b28944f1e6063b8",
+  "subject": "chore: add git_suite config and reorder rendering section",
+  "rejected_commit_recovered": "7051e0d7a19c6aacabb8f83e1c3429c65655d7a8",
+  "live_file_approval": "no write before approval; exact synthetic script after Apply; native tool result and assistant completion",
+  "remote": "disposable local bare repository",
+  "scope": "actual confirmation, live non-fallback message, commit and push, subsequent native chat; lock-input screenshots require review; rejected push preserves local history and normal Push control recovers"
+}

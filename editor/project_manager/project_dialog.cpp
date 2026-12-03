@@ -53,6 +53,21 @@
 #include "servers/display/display_server.h"
 #include "servers/rendering/rendering_server.h"
 
+#include "modules/modules_enabled.gen.h" // GO. Optional built-in suite.
+#ifdef MODULE_GO_SUITE_ENABLED
+#include "modules/go_suite/go_project_setup.h"
+#endif
+
+void ProjectDialog::_go_update_options() {
+	if (go_options == nullptr) {
+		return;
+	}
+	go_options->set_visible(mode == MODE_NEW);
+	const bool git_metadata = vcs_metadata_selection->get_selected_id() == (int)EditorVCSInterface::VCSMetadata::GIT;
+	go_git_enabled->set_disabled(!git_metadata);
+	go_lfs_enabled->set_disabled(!git_metadata || !go_git_enabled->is_pressed());
+}
+
 void ProjectDialog::_set_message(const String &p_msg, MessageType p_type, InputType p_input_type) {
 	msg->set_text(p_msg);
 
@@ -491,9 +506,7 @@ void ProjectDialog::_reset_name() {
 }
 
 void ProjectDialog::_renderer_selected() {
-	if (!renderer_button_group->get_pressed_button()) {
-		return;
-	}
+	ERR_FAIL_NULL(renderer_button_group->get_pressed_button());
 
 	String renderer_type = renderer_button_group->get_pressed_button()->get_meta(SNAME("rendering_method"));
 
@@ -549,7 +562,6 @@ void ProjectDialog::ok_pressed() {
 	if (!is_folder_empty) {
 		if (!nonempty_confirmation) {
 			nonempty_confirmation = memnew(ConfirmationDialog);
-			nonempty_confirmation->set_flag(Window::FLAG_RESIZE_DISABLED, true);
 			nonempty_confirmation->set_title(TTRC("Warning: This folder is not empty"));
 			nonempty_confirmation->set_text(TTRC("You are about to create a Godot project in a non-empty folder.\nThe entire contents of this folder will be imported as project resources!\n\nAre you sure you wish to continue?"));
 			nonempty_confirmation->get_ok_button()->connect(SceneStringName(pressed), callable_mp(this, &ProjectDialog::_nonempty_confirmation_ok_pressed));
@@ -619,6 +631,15 @@ void ProjectDialog::ok_pressed() {
 		fa_icon->store_string(get_default_project_icon());
 
 		EditorVCSInterface::create_vcs_metadata_files(EditorVCSInterface::VCSMetadata(vcs_metadata_selection->get_selected()), path);
+#ifdef MODULE_GO_SUITE_ENABLED
+		// GO. Preserve upstream project creation; setup failures never discard the project.
+		const bool enable_go_git = go_git_enabled != nullptr && !go_git_enabled->is_disabled() && go_git_enabled->is_pressed();
+		String go_warning;
+		GoProjectSetup::apply(path, enable_go_git, enable_go_git && go_lfs_enabled->is_pressed(), go_warning);
+		if (!go_warning.is_empty()) {
+			WARN_PRINT(go_warning);
+		}
+#endif
 
 		// Ensures external editors and IDEs use UTF-8 encoding.
 		const String editor_config_path = path.path_join(".editorconfig");
@@ -812,7 +833,7 @@ void ProjectDialog::ok_pressed() {
 			}
 		}
 #endif
-		emit_signal(SNAME("project_created"), path, mode == MODE_NEW || edit_check_box->is_pressed());
+		emit_signal(SNAME("project_created"), path, edit_check_box->is_pressed());
 	} else if (mode == MODE_DUPLICATE) {
 		emit_signal(SNAME("project_duplicated"), original_project_path, path, edit_check_box->is_visible() && edit_check_box->is_pressed());
 	} else if (mode == MODE_RENAME) {
@@ -838,6 +859,7 @@ void ProjectDialog::set_duplicate_can_edit(bool p_duplicate_can_edit) {
 
 void ProjectDialog::set_mode(Mode p_mode) {
 	mode = p_mode;
+	_go_update_options();
 }
 
 void ProjectDialog::set_project_name(const String &p_name) {
@@ -907,6 +929,7 @@ void ProjectDialog::show_dialog(bool p_reset_name, bool p_is_confirmed) {
 		create_dir->show();
 		project_status_rect->show();
 		project_browse->show();
+		edit_check_box->show();
 
 		if (mode == MODE_IMPORT) {
 			set_title(TTRC("Import Existing Project"));
@@ -916,7 +939,6 @@ void ProjectDialog::show_dialog(bool p_reset_name, bool p_is_confirmed) {
 			install_path_container->hide();
 			renderer_container->hide();
 			default_files_container->hide();
-			edit_check_box->show();
 
 			// Project path dialog is also opened; no need to change focus.
 		} else if (mode == MODE_NEW) {
@@ -944,7 +966,6 @@ void ProjectDialog::show_dialog(bool p_reset_name, bool p_is_confirmed) {
 			install_path_container->hide();
 			renderer_container->show();
 			default_files_container->show();
-			edit_check_box->hide();
 
 			callable_mp((Control *)project_name, &Control::grab_focus).call_deferred(false);
 			callable_mp(project_name, &LineEdit::select_all).call_deferred();
@@ -958,7 +979,6 @@ void ProjectDialog::show_dialog(bool p_reset_name, bool p_is_confirmed) {
 			install_path_container->hide();
 			renderer_container->hide();
 			default_files_container->hide();
-			edit_check_box->show();
 
 			callable_mp((Control *)project_path, &Control::grab_focus).call_deferred(false);
 		} else if (mode == MODE_DUPLICATE) {
@@ -969,7 +989,9 @@ void ProjectDialog::show_dialog(bool p_reset_name, bool p_is_confirmed) {
 			install_path_container->hide();
 			renderer_container->hide();
 			default_files_container->hide();
-			edit_check_box->set_visible(duplicate_can_edit);
+			if (!duplicate_can_edit) {
+				edit_check_box->hide();
+			}
 
 			callable_mp((Control *)project_name, &Control::grab_focus).call_deferred(false);
 			callable_mp(project_name, &LineEdit::select_all).call_deferred();
@@ -1129,9 +1151,8 @@ ProjectDialog::ProjectDialog() {
 	rs_button->set_button_group(renderer_button_group);
 	rs_button->set_text(TTRC("Forward+"));
 	rs_button->set_accessibility_name(TTRC("Renderer:"));
-#if !defined(RD_ENABLED) || !defined(FORWARD_RD_ENABLED)
+#ifndef RD_ENABLED
 	rs_button->set_disabled(true);
-	rs_button->set_tooltip_text(TTRC("Either RenderingDevice or the Forward+ rendering method was disabled at compile time."));
 #endif
 	rs_button->set_meta(SNAME("rendering_method"), "forward_plus");
 	rs_button->connect(SceneStringName(pressed), callable_mp(this, &ProjectDialog::_renderer_selected));
@@ -1143,9 +1164,8 @@ ProjectDialog::ProjectDialog() {
 	rs_button->set_button_group(renderer_button_group);
 	rs_button->set_text(TTRC("Mobile"));
 	rs_button->set_accessibility_name(TTRC("Renderer:"));
-#if !defined(RD_ENABLED) || !defined(MOBILE_RD_ENABLED)
+#ifndef RD_ENABLED
 	rs_button->set_disabled(true);
-	rs_button->set_tooltip_text(TTRC("Either RenderingDevice or the Mobile rendering method was disabled at compile time."));
 #endif
 	rs_button->set_meta(SNAME("rendering_method"), "mobile");
 	rs_button->connect(SceneStringName(pressed), callable_mp(this, &ProjectDialog::_renderer_selected));
@@ -1219,6 +1239,24 @@ ProjectDialog::ProjectDialog() {
 	Control *spacer = memnew(Control);
 	spacer->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	default_files_container->add_child(spacer);
+#ifdef MODULE_GO_SUITE_ENABLED
+	// GO. Only new projects may opt into repository initialization.
+	go_options = memnew(VBoxContainer);
+	vb->add_child(go_options);
+	go_git_enabled = memnew(CheckBox);
+	go_git_enabled->set_text(TTR("Enable GO. Git Suite for this project (initialize Git repository)"));
+	go_git_enabled->set_tooltip_text(TTR("Requires Git metadata. Initializes Git, enables reminders and copies available bundled plugins. No initial commit or remote is created."));
+	go_git_enabled->set_pressed(true);
+	go_options->add_child(go_git_enabled);
+	go_lfs_enabled = memnew(CheckBox);
+	go_lfs_enabled->set_text(TTR("Enable Git LFS"));
+	go_lfs_enabled->set_pressed(true);
+	go_options->add_child(go_lfs_enabled);
+	go_git_enabled->connect("toggled", callable_mp(this, &ProjectDialog::_go_update_options).unbind(1));
+	vcs_metadata_selection->connect("item_selected", callable_mp(this, &ProjectDialog::_go_update_options).unbind(1));
+	_go_update_options();
+#endif
+
 	fdialog_install = memnew(EditorFileDialog);
 	fdialog_install->set_access(EditorFileDialog::ACCESS_FILESYSTEM);
 	add_child(fdialog_install);

@@ -1,0 +1,20 @@
+{
+  "source_run": 46299783736,
+  "source_sha": "c3d1863f44529e88078f71458655ce6a3cad349f",
+  "harness_sha": "b309245dfbc4c99816de52598b13534911e4be44",
+  "url": "https://github.com/LeoGoettlinger/GO.-Game-Engine/actions/runs/46299783736",
+  "platform": "windows",
+  "scope": "Actual synthetic-fixture desktop capture of compiled editor; no templates, no live AI, not full release approval.",
+  "ci_renderer": {
+    "url": "https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z",
+    "sha256": "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1",
+    "driver": "lavapipe Vulkan",
+    "shipped_in_product": false,
+    "loader_source_pins": {
+      "Vulkan-Headers": "409c16be502e39fe70dd6fe2d9ad4842ef2c9a53",
+      "Vulkan-Loader": "fb78607414e154c7a5c01b23177ba719c8a44909"
+    }
+  },
+  "editor_sha256": "730ee715323412dc035d647268d9768ac4d65ed431e8b43ae7d2147da7d9e721",
+  "image_sha256": "43708794cf23c3105a0f81bf3c925a8a6cd30b1a9569eb278e99703e6f3929e0"
+}

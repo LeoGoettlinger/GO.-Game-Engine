@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "before": "97d7d55f0e68dcb2fa83b433018c38a9937403e3",
+  "after": "8e8b61f56054ad569ceeeefbdcc0343e39384430",
+  "subject": "chore: reorder rendering section and enable git suite",
+  "rejected_commit_recovered": "57a47555e4b0eb232799fc4513fcfb4f344c60b1",
+  "remote": "disposable local bare repository",
+  "scope": "actual confirmation, live non-fallback message, commit and push, subsequent native chat; lock-input screenshots require review; rejected push preserves local history and normal Push control recovers"
+}

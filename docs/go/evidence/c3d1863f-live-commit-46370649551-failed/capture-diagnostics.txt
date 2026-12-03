@@ -1,0 +1,31 @@
+GO_CAPTURE_GEOMETRY: window=0,19,1920,1181 screen=1920,1200
+GO_LIVE_PRODUCTION_RESTART: normal editor, no acceptance command-line hooks
+Warning: Invalid resolution 0 dpi. Using 70 instead.
+Estimating resolution as 282
+GO_LIVE_EDITOR_CHAT_OK: actual input events, native Kilo client and persisted assistant reply; project tools remained off
+OCR lines: [['Allow', 'this', 'file', 'change?', 'Review', 'the', 'complete', 'before/after', 'contents', 'below.', 'Existing', 'files', 'are', 'backed', 'up', 'locally;', 'file'], ['changes', 'are', 'NOT', 'editor', 'Undo/Redo', 'actions.'], ['create_script', 'res://live_approved.gd'], ['---', 'BEFORE', '---'], ['---', 'AFTER', '---'], ['extends', 'Node'], ['#', 'GO_LIVE_APPROVAL_OK'], ['Stop', 'agent'], ['Deny']]
+GO. Game Engine v4.7.2.stable.custom_build.c3d1863f4 (2026-11-29 19:14:35 UTC) - https://github.com/LeoGoettlinger/GO.-Game-Engine
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 23.2.1-1ubuntu3.1~22.04.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 15.0.7, 256 bits)
+
+GO_EDITOR_DOCK_BOUNDS: GO_ Git Suite [P: (1395.0, 650.0), S: (320.0, 521.0)] viewport=[P: (0.0, 0.0), S: (1920.0, 1181.0)]
+GO_EDITOR_DOCK_BOUNDS: GO_ Code Agentics [P: (1730.0, 82.0), S: (180.0, 1089.0)] viewport=[P: (0.0, 0.0), S: (1920.0, 1181.0)]
+GO_EDITOR_UI_READY: player scene loaded, docks within viewport and 2D workspace settled
+GO. Game Engine v4.7.2.stable.custom_build.c3d1863f4 (2026-11-29 19:14:35 UTC) - https://github.com/LeoGoettlinger/GO.-Game-Engine
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 23.2.1-1ubuntu3.1~22.04.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 15.0.7, 256 bits)
+
+
+Traceback (most recent call last):
+  File "/home/runner/work/GO.-Game-Engine/GO.-Game-Engine/misc/scripts/go_ui_smoke.py", line 176, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/GO.-Game-Engine/GO.-Game-Engine/misc/scripts/go_ui_smoke.py", line 142, in main
+    commit_exercise(args.project.resolve(), log_path, (x, y))
+  File "/home/runner/work/GO.-Game-Engine/GO.-Game-Engine/misc/scripts/go_live_commit_ui.py", line 183, in exercise
+    click_text(logs / "agent-approval.png", {"apply"}, exact=True, title="Code Agentics: Confirm Change")
+  File "/home/runner/work/GO.-Game-Engine/GO.-Game-Engine/misc/scripts/go_project_dialog_ui.py", line 71, in click_text
+    raise RuntimeError(f"Expected one visible control matching {sorted(words)}, found {len(matches)}")
+RuntimeError: Expected one visible control matching ['apply'], found 0

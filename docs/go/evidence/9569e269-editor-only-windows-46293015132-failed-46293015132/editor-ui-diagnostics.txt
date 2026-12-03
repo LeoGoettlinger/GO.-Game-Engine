@@ -1,0 +1,48 @@
+GO. Game Engine v4.7.2.stable.custom_build.9569e269b (2026-11-29 15:58:15 UTC) - https://github.com/LeoGoettlinger/GO.-Game-Engine
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[Vulkan Loader] DRIVER:         Checking for Driver Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanDriverName"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: Opening child device 2 - DISPLAY\MSH062E\5&1A097CD8&0&UID5527112
+[Vulkan Loader] DEBUG | DRIVER: windows_get_device_registry_files: GUID for 2 is not SoftwareComponent skipping
+[Vulkan Loader] DRIVER:         windows_get_device_registry_files: found no registry files
+[Vulkan Loader] DRIVER:         Found no registry files in HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] ERROR | DRIVER: windows_read_data_files_in_registry: Registry lookup failed to get ICD manifest files.  Possibly missing Vulkan driver?
+[Vulkan Loader] DRIVER:         Checking for Driver Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanDriverName"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: Opening child device 2 - DISPLAY\MSH062E\5&1A097CD8&0&UID5527112
+[Vulkan Loader] DEBUG | DRIVER: windows_get_device_registry_files: GUID for 2 is not SoftwareComponent skipping
+[Vulkan Loader] DRIVER:         windows_get_device_registry_files: found no registry files
+[Vulkan Loader] DRIVER:         Found no registry files in HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] ERROR | DRIVER: windows_read_data_files_in_registry: Registry lookup failed to get ICD manifest files.  Possibly missing Vulkan driver?
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+[Vulkan Loader] DRIVER:         Checking for Driver Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanDriverName"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: Opening child device 2 - DISPLAY\MSH062E\5&1A097CD8&0&UID5527112
+[Vulkan Loader] DEBUG | DRIVER: windows_get_device_registry_files: GUID for 2 is not SoftwareComponent skipping
+[Vulkan Loader] DRIVER:         windows_get_device_registry_files: found no registry files
+[Vulkan Loader] DRIVER:         Found no registry files in HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] ERROR | DRIVER: windows_read_data_files_in_registry: Registry lookup failed to get ICD manifest files.  Possibly missing Vulkan driver?
+[Vulkan Loader] DRIVER:         Checking for Driver Manifest files in Registry at HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: opening device VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanDriverName"
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_files: Opening child device 2 - DISPLAY\MSH062E\5&1A097CD8&0&UID5527112
+[Vulkan Loader] DEBUG | DRIVER: windows_get_device_registry_files: GUID for 2 is not SoftwareComponent skipping
+[Vulkan Loader] DRIVER:         windows_get_device_registry_files: found no registry files
+[Vulkan Loader] DRIVER:         Found no registry files in HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\Vulkan\Drivers
+[Vulkan Loader] ERROR | DRIVER: windows_read_data_files_in_registry: Registry lookup failed to get ICD manifest files.  Possibly missing Vulkan driver?
+[Vulkan Loader] INFO | DRIVER:  windows_get_device_registry_entry: Device ID(1) Does not contain a value for "VulkanImplicitLayers"
+ERROR: Required Vulkan instance extension VK_KHR_surface not found.
+   at: RenderingContextDriverVulkan::_initialize_instance_extensions (drivers\vulkan\rendering_context_driver_vulkan.cpp:494)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: RenderingContextDriverVulkan::initialize (drivers\vulkan\rendering_context_driver_vulkan.cpp:915)
+WARNING: Your video card drivers seem not to support Direct3D 12 or Vulkan, switching to OpenGL 3.
+   at: DisplayServerWindows::DisplayServerWindows (platform\windows\display_server_windows.cpp:8136)
+ERROR: Failed to create native OpenGL window.
+   at: DisplayServerWindows::_create_gl_window (platform\windows\display_server_windows.cpp:7530)
+ERROR: Unexpected window message 0x1f received for window we cannot recognize in our collection; sequence error.
+   at: DisplayServerWindows::_handle_early_window_message (platform\windows\display_server_windows.cpp:5612)

@@ -1,0 +1,114 @@
+# User-requested publication retry; retain all provenance and checksum gates.
+name: GO. Publish verified first candidate
+on:
+  push:
+    branches: [arena/a15e5657-go-game-engine]
+    paths: ['.github/workflows/go-publish-first-candidate.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: go-publish-first-candidate
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/arena/a15e5657-go-game-engine'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: go-v4.7.2.go.0.1.0-rc1
+      SOURCE: c3d1863f44529e88078f71458655ce6a3cad349f
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify immutable source and acceptance gates
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          repo = os.environ['GITHUB_REPOSITORY']
+          source = os.environ['SOURCE']
+          gates = {46299783736: 'go-build.yml', 46299783769: 'go-plugin-candidate.yml',
+                   46369936393: 'go-release-acceptance.yml', 46369936348: 'go-project-dialog-ui.yml',
+                   46369936498: 'go-editor-candidate-ui.yml', 46929794174: 'go-live-commit-ui.yml',
+                   46469023747: 'go-quick-checks.yml'}
+          for number, workflow in gates.items():
+              run = json.loads(subprocess.check_output(['gh', 'api', f'repos/{repo}/actions/runs/{number}']))
+              assert run['conclusion'] == 'success' and run['status'] == 'completed', number
+              assert run['head_repository']['full_name'] == repo and run['head_branch'] == 'arena/a15e5657-go-game-engine', number
+              assert run['path'] == '.github/workflows/' + workflow, number
+              if number in (46299783736, 46299783769):
+                  assert run['head_sha'] == source, number
+          subprocess.run(['git', 'merge-base', '--is-ancestor', source, 'HEAD'], check=True)
+          for path in ('modules/go_suite', 'editor', 'core', 'scene', 'platform', 'version.py', 'SConstruct'):
+              subprocess.run(['git', 'diff', '--exit-code', source, 'HEAD', '--', path], check=True)
+          proof = json.load(open('docs/go/evidence/c3d1863f-live-commit-46929794174/provenance.json'))
+          assert str(proof['source_run']) == '46299783736' and proof['source_sha'] == source
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46299783736
+          name: GO-linux-x86_64
+          path: release/linux
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46299783736
+          name: GO-windows-x86_64
+          path: release/windows
+      - name: Verify package hashes and assemble publication
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          dest = Path('publish')
+          dest.mkdir()
+          hashes = {}
+          for platform in ('linux', 'windows'):
+              root = Path('release') / platform
+              sums = list(root.glob('*SHA256SUMS.txt'))
+              assert len(sums) == 1
+              files = list(root.glob('*.zip')) + list(root.glob('*.tpz'))
+              assert len(files) == 2
+              expected = {}
+              for line in sums[0].read_text().splitlines():
+                  digest, name = line.split(maxsplit=1)
+                  assert Path(name).name == name and len(digest) == 64
+                  expected[name] = digest
+              assert set(expected) == {p.name for p in files}
+              for path in files:
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  assert digest == expected[path.name], path
+                  assert not (dest / path.name).exists()
+                  shutil.copy2(path, dest / path.name)
+                  hashes[path.name] = digest
+          (dest / 'SHA256SUMS.txt').write_text(''.join(f'{digest}  {name}\n' for name, digest in sorted(hashes.items())))
+          (dest / 'release-provenance.json').write_text(json.dumps({'source_sha': os.environ['SOURCE'], 'build_run': 46299783736, 'live_run': 46929794174, 'harness_sha': os.environ['GITHUB_SHA'], 'packages': hashes}, indent=2) + '\n')
+          shutil.copy2('docs/go/ACCEPTANCE.md', dest / 'ACCEPTANCE.md')
+          PY
+      - name: Create draft with complete assets then publish as prerelease
+        run: |
+          # Fail rather than replacing any existing tag/release or assets.
+          if gh release view "$TAG"; then
+            echo '::error::Release already exists; refusing to overwrite'
+            exit 1
+          fi
+          python - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+          commands = [
+              ['gh', 'release', 'create', os.environ['TAG'], *map(str, sorted(Path('publish').iterdir())),
+               '--target', os.environ['SOURCE'], '--draft', '--prerelease',
+               '--title', 'GO. Game Engine 4.7.2.go.0.1.0-rc1', '--notes-file', 'docs/go/RELEASE_RC1.md'],
+              ['gh', 'release', 'edit', os.environ['TAG'], '--draft=false', '--prerelease', '--latest=false'],
+          ]
+          for command in commands:
+              result = subprocess.run(command, capture_output=True, text=True, timeout=300)
+              print(result.stdout, result.stderr, flush=True)
+              if result.returncode:
+                  message = (result.stdout + result.stderr)[-5000:].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print('::error title=Release publication failed::' + message, flush=True)
+                  raise SystemExit(result.returncode)
+          PY

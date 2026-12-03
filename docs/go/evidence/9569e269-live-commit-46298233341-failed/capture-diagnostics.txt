@@ -1,0 +1,23 @@
+Warning: Invalid resolution 0 dpi. Using 70 instead.
+Estimating resolution as 277
+GO_CAPTURE_GEOMETRY: window=0,19,1920,1181 screen=1920,1200
+GO. Game Engine v4.7.2.stable.custom_build.9569e269b (2026-11-29 15:58:15 UTC) - https://github.com/LeoGoettlinger/GO.-Game-Engine
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 23.2.1-1ubuntu3.1~22.04.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 15.0.7, 256 bits)
+
+GO_EDITOR_DOCK_BOUNDS: GO_ Git Suite [P: (1395.0, 650.0), S: (320.0, 521.0)] viewport=[P: (0.0, 0.0), S: (1920.0, 1181.0)]
+GO_EDITOR_DOCK_BOUNDS: GO_ Code Agentics [P: (1730.0, 82.0), S: (180.0, 1089.0)] viewport=[P: (0.0, 0.0), S: (1920.0, 1181.0)]
+GO_EDITOR_UI_READY: player scene loaded, docks within viewport and 2D workspace settled
+
+Traceback (most recent call last):
+  File "/home/runner/work/GO.-Game-Engine/GO.-Game-Engine/misc/scripts/go_ui_smoke.py", line 148, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/GO.-Game-Engine/GO.-Game-Engine/misc/scripts/go_ui_smoke.py", line 117, in main
+    commit_exercise(args.project.resolve(), log_path, (x, y))
+  File "/home/runner/work/GO.-Game-Engine/GO.-Game-Engine/misc/scripts/go_live_commit_ui.py", line 86, in exercise
+    click({"refresh"}, logs / "commit-refresh.png")
+  File "/home/runner/work/GO.-Game-Engine/GO.-Game-Engine/misc/scripts/go_live_commit_ui.py", line 70, in click
+    raise RuntimeError(f"Ambiguous control {words}: {[[r['text'] for r in rows] for rows in groups.values()]}")
+RuntimeError: Ambiguous control {'refresh'}: [['ca'], ['isd'], ['SET', 'Sod'], ['cu'], ['Laer', '-Me—S', 'Ed', 'bel'], ['alee'], ['Scere'], ['Proeect'], ['Desug'], ['Edito~'], ['Halp'], ['Z3D', 'W#', 'Script'], ['a', 'Game'], ['&', 'Asset', 'Store'], ['ao', 'a'], ['.'], ['RA'], ['Scene'], ['©'], ['x'], ['.'], ['“sy'], ['Tispecter'], ['Code', 'Agentics'], ['.'], ['.'], ['¢'], ['View'], ['E'], ['io'], ['+', '¢'], ['Q'], ['.'], ['»'], ['“'], ['o'], ['”'], ['BR'], ['wok'], ['‘a', 'OA'], ['.'], ['?<'], ['Code', 'Agentics'], ['-200'], ['‘0'], ['260'], ['4o0'], ['560'], ['£00'], ['coo'], ['00'], ['Workspace:', 'esi!'], ['Playe-'], ['fo'], ['Sprite2D'], ['@'], ['ke'], ['@', '100.0%'], ['°'], ['(locked)'], ["Colls'onS1"], ['@'], ['Madel:'], ['kilo', '-auto/free'], ['Refresh', 'Models'], ['Auto-Approve', '@'], ['Project', 'tacls'], ['e'], ['Madel', 'catalog:', 'cff.ne'], ['fallbac<'], ['[Systen]', 'Code'], ['Agert', 'cs', 'is', '“eady,', 'Ne'], ['request', 'is', 'sent', 'unti.', 'you'], ['press', 'Serd', 'cr', 'Refres1'], ['Madels,'], ['FleSysten'], ['©'], ['Git', 'Suite'], ['resi'], ['0'], ['GO,', 'Gt', "Su'te"], ['Qo'], ['Host:', 'On.y', 'local'], ['*', 'Favorites'], ['Refresh'], ['@', 'res:/}'], ['#', 'expcrt_preset'], ['+', 'player.gd'], ['='], ['shape.tres'], ['TAT'], ['sy', 'ithet’c', '-', 'not...'], ['texture.', 'tres'], ['Bundled', 'Plugins'], ['Send'], ['Press', 'Re*resh', 'te', 'read', 'tie', 'Git', 'status'], ['New', 'Conversation'], ['No', 'repos', 'tery', 'status', 'loaded', 'yet.'], ['History'], ['Clear', 'History'], ['About', 'Tools'], ['Free', 'mode.s', 'only:'], ['anonymous', 'K', 'lo'], ['Gateway;', 'ora', 'nipts', 'may'], ['Output'], ['Desugger'], ['Audic'], ['Animation'], ['Shader', 'Editar'], ['be', 'logged']]

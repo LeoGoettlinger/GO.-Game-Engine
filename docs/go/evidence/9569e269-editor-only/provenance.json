@@ -1,0 +1,10 @@
+{
+  "source_run": 46281356380,
+  "source_sha": "9569e269bad7eb41aa5fd93ed7c3c20860af01f8",
+  "harness_sha": "8771ff72bb8ef754f1f53af42c5d42f1c7d4cf57",
+  "url": "https://github.com/LeoGoettlinger/GO.-Game-Engine/actions/runs/46281356380",
+  "platform": "linux",
+  "scope": "Actual synthetic-fixture desktop capture of compiled editor; no templates, no live AI, not full release approval.",
+  "editor_sha256": "a3049281217323d183aae5bff65255b793c76030765642521e193242b4bf5ff7",
+  "image_sha256": "838f820cfcb7368161db76b18a1d03ca71d5604607891d9d793aeab7b8e90bbf"
+}

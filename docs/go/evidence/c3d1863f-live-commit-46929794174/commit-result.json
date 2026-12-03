@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "before": "2e24cdb27f3269f557b3be7ae50ff573936173cc",
+  "after": "9f30b2030614cdbd165a1c122aa4bcdddf5e00dc",
+  "subject": "chore: reorder project.godot sections for consistency",
+  "rejected_commit_recovered": "2ef6d046379b5b566f8ea5b51c4e4fda56ea293c",
+  "live_file_approval": "no write before approval; exact synthetic script after Apply; native tool result and assistant completion",
+  "remote": "disposable local bare repository",
+  "scope": "actual confirmation, live non-fallback message, commit and push, subsequent native chat; lock-input screenshots require review; rejected push preserves local history and normal Push control recovers"
+}

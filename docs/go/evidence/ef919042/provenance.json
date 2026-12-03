@@ -1,0 +1,11 @@
+{
+  "run_id": 46246298374,
+  "commit": "ef9190423d6b1df3aa50e9a80a5c877674d4f2f9",
+  "conclusion": "success",
+  "url": "https://github.com/LeoGoettlinger/GO.-Game-Engine/actions/runs/46246298374",
+  "scope": "Actual Linux X11 synthetic-fixture captures, not generated artwork. Images alone do not prove UI interaction or full release acceptance.",
+  "files": {
+    "editor-ui.png": "5f64ca8c795b844f14e653e813fa3a98cf70644c744d67ae7e7aeb9a53670641",
+    "player-ui.png": "e345d2b0c6bf80a36c27ff2fee578982023529edfe934ddb7eed03f5b0cfeeb4"
+  }
+}
