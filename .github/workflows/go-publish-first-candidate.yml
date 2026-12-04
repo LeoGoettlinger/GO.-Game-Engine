@@ -2,7 +2,7 @@
 name: GO. Publish verified first candidate
 on:
   push:
-    branches: [arena/ce0f9b1e-go-game-engine]
+    branches: [arena/d3213a44-go-game-engine]
     paths: ['.github/workflows/go-publish-first-candidate.yml']
 permissions:
   contents: write
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/arena/ce0f9b1e-go-game-engine'
+    if: github.ref == 'refs/heads/arena/d3213a44-go-game-engine'
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     env:
