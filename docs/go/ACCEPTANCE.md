@@ -134,3 +134,14 @@ Release Notes: [RELEASE_RC1.md](RELEASE_RC1.md).
 - C# und macOS-Signierung gehören nicht zum vereinbarten Umfang. Gateway-Limits,
   Verfügbarkeit, Modellqualität und mögliche Prompt-Protokollierung bleiben
   externe Grenzen. Keine Geheimnisse in Prompts oder freigegebene Diffs geben.
+
+### Erneuter Veröffentlichungsversuch nach Merge von PR #1
+
+Der Workflow wurde für den aktuellen Arbeitsbranch
+`arena/ce0f9b1e-go-game-engine` aktiviert; die Herkunftsprüfung der ursprünglichen
+Builds bleibt unverändert. Lauf
+[47280651925](https://github.com/LeoGoettlinger/GO.-Game-Engine/actions/runs/47280651925)
+bestand Quellstand-/Abnahmeprüfungen, beide Artefakt-Downloads und die
+Paketprüfsummenprüfung. Die Release-Erstellung scheiterte erneut mit
+`HTTP 403: Resource not accessible by integration` am Releases-Endpunkt.
+Dieser Lauf hat keinen Release veröffentlicht; die Veröffentlichung bleibt blockiert.
